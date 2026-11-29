@@ -64,6 +64,17 @@ _TYPE_METAVAR = {
     "boolean": "BOOLEAN",
 }
 
+# Typer 0.29+ no longer builds on Click: an option has no ``type`` and reports
+# its Python annotation through ``bare_type()`` instead. Map those onto the
+# same metavars so the reference reads the same on either Typer line.
+_BARE_TYPE_METAVAR = {
+    "str": "TEXT",
+    "int": "INTEGER",
+    "float": "FLOAT",
+    "Path": "PATH",
+    "bool": "BOOLEAN",
+}
+
 
 def _is_group(command: object) -> bool:
     """A Click group carries a ``commands`` mapping; a leaf command does not."""
@@ -115,7 +126,14 @@ def _argument_metavar(arg: object) -> str:
 def _option_metavar(opt: object) -> str | None:
     if getattr(opt, "is_flag", False):
         return None
-    return _TYPE_METAVAR.get(opt.type.name, opt.type.name.upper())  # type: ignore[attr-defined]
+    click_type = getattr(opt, "type", None)
+    if click_type is not None:  # Typer < 0.29 (Click-based)
+        return _TYPE_METAVAR.get(click_type.name, click_type.name.upper())
+    bare = opt.bare_type()  # type: ignore[attr-defined]
+    # A repeatable option reports its element type wrapped, e.g. "list[str]".
+    if bare.startswith("list[") and bare.endswith("]"):
+        bare = bare[len("list[") : -1]
+    return _BARE_TYPE_METAVAR.get(bare, bare.upper())
 
 
 def _usage_line(path: str, command: object) -> str:
