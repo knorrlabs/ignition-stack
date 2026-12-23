@@ -6,6 +6,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **`ignition-stack pull` copies gateway edits back into the project.** Projects
+  and config made in the Designer or the web UI used to stay in the Docker
+  volume. `pull` brings them into `services/`, and leaves out what Ignition
+  creates itself, the local admin login and API keys. `--dry-run` lists the
+  changes first.
+- **`ignition-stack stoker` writes the files that deploy a project to
+  Kubernetes.** It generates a GatewaySync for the
+  [Stoker operator](https://github.com/knorrlabs/stoker-operator), Helm values
+  for each gateway, a git-ignored Secret, and a README with the commands. See
+  [Deploy with Stoker](docs/docs/guides/deploy-with-stoker.md).
+
 ### Internal
 
 - Escaped the literal dot in a test's `pytest.raises(match=...)` pattern so
