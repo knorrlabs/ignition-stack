@@ -1,8 +1,10 @@
 """Top-level Typer application.
 
 The CLI surface is intentionally narrow: ``create`` generates a new named
-stack, and the ``modules`` sub-app manages the module catalog.  Stacks are
-short-lived; recreate with the recorded config rather than reshape in place.
+stack, ``pull`` copies gateway edits back into it, ``stoker`` writes the files
+that deploy it to Kubernetes, and the ``modules`` sub-app manages the module
+catalog.  Stacks are short-lived; recreate with the recorded config rather than
+reshape in place.
 """
 
 from __future__ import annotations
@@ -40,8 +42,10 @@ from ignition_stack.config import (
     dump_config,
     load_config,
 )
-from ignition_stack.record import RECORD_DIR, RECORD_NAME
+from ignition_stack.pull import GatewayPull, PullError, pull_project
+from ignition_stack.record import RECORD_DIR, RECORD_NAME, RecordError, read_record
 from ignition_stack.services.resolver import resolve
+from ignition_stack.stoker import DEFAULT_MODE, OUTPUT_DIR, SECRET_FILE, StokerExportError, StokerOptions, export_stoker
 from ignition_stack.update_check import (
     check_for_update,
     detect_upgrade_command,
@@ -513,6 +517,85 @@ def _attach_registry_modules(config: ProjectConfig, specs: list[str]) -> Project
             if slug not in gw.modules:
                 gw.modules.append(slug)
     return config
+
+
+_PROJECT_DIR_ARG = typer.Argument(None, help="Project directory that `create` generated. Defaults to the current directory.", show_default=False)
+
+
+def _read_project(project_dir: Path | None) -> tuple[Path, ProjectConfig]:
+    """The project directory and its recorded config, or exit code 2."""
+    root = (project_dir or Path.cwd()).resolve()
+    try:
+        return root, resolve(read_record(root))
+    except RecordError as exc:
+        console.print(f"[red]error[/red]: {exc}")
+        raise typer.Exit(code=2) from exc
+
+
+@app.command()
+def pull(
+    project_dir: Path | None = _PROJECT_DIR_ARG,
+    dry_run: bool = typer.Option(False, "--dry-run", help="List what would change without writing any files."),
+) -> None:
+    """Copy projects and gateway config from the running stack into ``services/``.
+
+    Work done in the Designer or the gateway web UI lives in a Docker volume
+    until you pull it. The gateway's version wins: files you changed only in
+    ``services/`` are overwritten, and files deleted on the gateway are deleted
+    here. Resources that Ignition creates itself, the local admin login and API
+    keys are left out.
+    """
+    root, config = _read_project(project_dir)
+    try:
+        results = pull_project(config, root, dry_run=dry_run)
+    except PullError as exc:
+        console.print("[red]error[/red]:", end=" ")
+        console.print(str(exc), markup=False)
+        raise typer.Exit(code=1) from exc
+    for result in results:
+        _print_pull(result, dry_run=dry_run)
+
+
+def _print_pull(result: GatewayPull, *, dry_run: bool) -> None:
+    if result.is_empty:
+        console.print(f"{result.gateway}: up to date")
+        return
+    verb = "would change" if dry_run else "pulled"
+    console.print(f"[green]{verb}[/green] {result.gateway}: {len(result.added)} added, {len(result.changed)} changed, {len(result.removed)} removed")
+    for mark, paths in (("+", result.added), ("~", result.changed), ("-", result.removed)):
+        for path in paths:
+            console.print(f"  {mark} {path}", markup=False, highlight=False, soft_wrap=True)
+
+
+@app.command()
+def stoker(
+    project_dir: Path | None = _PROJECT_DIR_ARG,
+    repo: str = typer.Option(..., "--repo", help="URL of the Git repository that holds this project, as the cluster reaches it."),
+    ref: str = typer.Option("main", "--ref", help="Branch, tag or commit that Stoker deploys."),
+    repo_path: str = typer.Option("", "--repo-path", help="Directory of this project inside the repository, if it isn't the repository root."),
+    namespace: str | None = typer.Option(None, "--namespace", "-n", help="Kubernetes namespace to deploy into. Defaults to the project name."),
+    mode: str = typer.Option(DEFAULT_MODE, "--mode", help="Ignition deployment mode for the cluster gateways, and the name of the config collection that holds their overrides."),
+    force: bool = typer.Option(False, "--force", help="Rewrite an existing stoker/ directory. Keeps its credentials and your edits to the mode collection."),
+) -> None:
+    """Write the files that deploy this project to Kubernetes with Stoker.
+
+    Adds a ``stoker/`` directory with a GatewaySync, Helm values, a git-ignored
+    Secret and a README that lists the commands to run. Nothing is sent to a
+    cluster. Run ``pull`` first to include your gateway edits.
+    """
+    root, config = _read_project(project_dir)
+    options = StokerOptions(repo=repo, ref=ref, repo_path=repo_path, namespace=namespace, mode=mode, force=force)
+    try:
+        result = export_stoker(config, root, options)
+    except StokerExportError as exc:
+        console.print("[red]error[/red]:", end=" ")
+        console.print(str(exc), markup=False)
+        raise typer.Exit(code=2) from exc
+
+    console.print(f"[green]created[/green] {root / OUTPUT_DIR}", soft_wrap=True)
+    console.print(f"  {len(result.written)} file(s) written, {len(result.kept)} kept")
+    console.print(f"  credentials are in {OUTPUT_DIR}/{SECRET_FILE}, which Git ignores - keep a copy")
+    console.print(f"  next: follow {OUTPUT_DIR}/README.md")
 
 
 if __name__ == "__main__":  # pragma: no cover

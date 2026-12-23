@@ -162,3 +162,50 @@ ignition-stack modules versions NAME
 **Arguments**
 
 - `NAME` (required): Module slug or identifier to inspect.
+
+## `ignition-stack pull`
+
+Copy projects and gateway config from the running stack into ``services/``.
+
+Work done in the Designer or the gateway web UI lives in a Docker volume
+until you pull it. The gateway's version wins: files you changed only in
+``services/`` are overwritten, and files deleted on the gateway are deleted
+here. Resources that Ignition creates itself, the local admin login and API
+keys are left out.
+
+```text
+ignition-stack pull [OPTIONS] [PROJECT_DIR]
+```
+
+**Arguments**
+
+- `PROJECT_DIR` (optional): Project directory that `create` generated. Defaults to the current directory.
+
+**Options**
+
+- `--dry-run` (flag): List what would change without writing any files.
+
+## `ignition-stack stoker`
+
+Write the files that deploy this project to Kubernetes with Stoker.
+
+Adds a ``stoker/`` directory with a GatewaySync, Helm values, a git-ignored
+Secret and a README that lists the commands to run. Nothing is sent to a
+cluster. Run ``pull`` first to include your gateway edits.
+
+```text
+ignition-stack stoker [OPTIONS] [PROJECT_DIR]
+```
+
+**Arguments**
+
+- `PROJECT_DIR` (optional): Project directory that `create` generated. Defaults to the current directory.
+
+**Options**
+
+- `--repo` `TEXT` (required): URL of the Git repository that holds this project, as the cluster reaches it.
+- `--ref` `TEXT` (default `main`): Branch, tag or commit that Stoker deploys.
+- `--repo-path` `TEXT` (default ``): Directory of this project inside the repository, if it isn't the repository root.
+- `--namespace`, `-n` `TEXT`: Kubernetes namespace to deploy into. Defaults to the project name.
+- `--mode` `TEXT` (default `prod`): Ignition deployment mode for the cluster gateways, and the name of the config collection that holds their overrides.
+- `--force` (flag): Rewrite an existing stoker/ directory. Keeps its credentials and your edits to the mode collection.
