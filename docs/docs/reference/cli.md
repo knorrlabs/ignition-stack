@@ -12,7 +12,7 @@ Do not edit it by hand. Regenerate it with `npm run gen:cli` (or
 out of sync with the CLI.
 :::
 
-Generate ready-to-run Docker Compose stacks for Ignition 8.3 SCADA demos.
+Generate ready-to-run Docker Compose stacks for Ignition SCADA demos.
 
 ## Global options
 
@@ -41,7 +41,8 @@ ignition-stack create [OPTIONS] NAME
 
 **Options**
 
-- `--arch`, `-a` `TEXT`: System architecture to materialize (skips the wizard): - basic: One full Ignition 8.3 gateway + Postgres. The default starter stack. - hub-and-spoke: Central hub gateway + N Edge spoke gateways. Spoke count > 8 needs --force. - scale-out: Frontend + backend Ignition gateways via gateway network + Postgres.
+- `--arch`, `-a` `TEXT`: System architecture to materialize (skips the wizard): - basic: One full Ignition gateway + Postgres. The default starter stack. - hub-and-spoke: Central hub gateway + N Edge spoke gateways. Spoke count > 8 needs --force. - scale-out: Frontend + backend Ignition gateways via gateway network + Postgres.
+- `--ignition-version` `TEXT`: Ignition version to run, as an image tag such as 8.3.6 or 2027.2.0-beta4. Defaults to the pinned 8.3 release. With --from-file, replaces the version in the file.
 - `--spokes` `INTEGER` (default `3`): Spoke gateway count for the hub-and-spoke architecture (ignored otherwise).
 - `--frontends` `INTEGER` (default `1`): Frontend gateway count for the scale-out architecture (ignored otherwise).
 - `--network-split`, `--no-network-split` (flag): Force the frontend/backend network split on or off. Default follows the architecture (scale-out splits, hub-and-spoke does not).

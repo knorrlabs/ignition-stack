@@ -5,7 +5,8 @@
 # Schema: ignition_stack/catalog/schema.py (pydantic-validated at load).
 #
 # Pinning a new entry:
-#   1. Set ignition_versions to the exact 8.3.x versions you have verified.
+#   1. Set ignition_versions to the exact Ignition versions you have verified.
+#      A stack is refused when an entry has no version on its Ignition line.
 #   2. Download the artifact and compute sha256: `shasum -a 256 <file>`.
 #      Until pinned, set sha256 to 'UNPINNED'; `modules validate` rejects
 #      this so a half-bumped catalog cannot ship to users.
@@ -58,7 +59,7 @@ entries:
   - name: mysql-jdbc
     kind: jdbc_driver
     vendor: oracle
-    ignition_versions: ["8.3.6"]
+    ignition_versions: ["8.3.6", "2027.2.0-beta4"]
     download_url: https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/9.1.0/mysql-connector-j-9.1.0.jar
     sha256: 8776e2ebc46072c9a47ea59d98298c4273bd9f16a7b26b5dfa4744535aa26c62
     install_path: /usr/local/bin/ignition/user-lib/jdbc/mysql-connector-j-9.1.0.jar

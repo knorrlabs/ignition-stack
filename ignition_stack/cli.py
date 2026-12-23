@@ -20,11 +20,13 @@ from ignition_stack.architectures import (
     get_architecture,
     list_architectures,
 )
+from ignition_stack.catalog.builtins import default_builtin_catalog
 from ignition_stack.commands.modules import modules_app
 from ignition_stack.completion import (
     complete_architecture,
     complete_disable_builtin,
     complete_edge_role,
+    complete_ignition_version,
     complete_iiot_broker,
     complete_output_format,
     complete_redundant_role,
@@ -40,8 +42,9 @@ from ignition_stack.config import (
     dump_config,
     load_config,
 )
+from ignition_stack.ignition_version import ignition_line_of, is_prerelease, is_version, with_image_version
 from ignition_stack.record import RECORD_DIR, RECORD_NAME
-from ignition_stack.services.resolver import resolve
+from ignition_stack.services.resolver import ResolveError, resolve
 from ignition_stack.update_check import (
     check_for_update,
     detect_upgrade_command,
@@ -51,7 +54,7 @@ from ignition_stack.wizard import run_wizard
 
 app = typer.Typer(
     name="ignition-stack",
-    help="Generate ready-to-run Docker Compose stacks for Ignition 8.3 SCADA demos.",
+    help="Generate ready-to-run Docker Compose stacks for Ignition SCADA demos.",
     rich_markup_mode="rich",
 )
 app.add_typer(modules_app, name="modules")
@@ -122,6 +125,16 @@ def create(
         "-a",
         help=_arch_help(),
         autocompletion=complete_architecture,
+    ),
+    ignition_version: str | None = typer.Option(
+        None,
+        "--ignition-version",
+        help=(
+            "Ignition version to run, as an image tag such as 8.3.6 or "
+            "2027.2.0-beta4. Defaults to the pinned 8.3 release. With --from-file, "
+            "replaces the version in the file."
+        ),
+        autocompletion=complete_ignition_version,
     ),
     spokes: int = typer.Option(
         3,
@@ -274,6 +287,7 @@ def create(
     target = ((output_dir or Path.cwd()) / name).resolve()
 
     _validate_create_flags(arch=arch, from_file=from_file, dry_run=dry_run, fmt=output_format)
+    _validate_ignition_version(ignition_version)
 
     # Name validation runs before either the wizard or the architecture build so
     # invalid names fail fast with a clear exit code (2), instead of bubbling
@@ -286,12 +300,15 @@ def create(
 
     if from_file is not None:
         config = _load_from_file(from_file, name)
+        if ignition_version is not None:
+            config.ignition_image = with_image_version(config.ignition_image, ignition_version)
     elif arch is None:
-        config = _run_wizard_or_exit(name)
+        config = _run_wizard_or_exit(name, ignition_version)
     else:
         config = _build_from_arch(
             name,
             arch,
+            ignition_version=ignition_version,
             spokes=spokes,
             frontends=frontends,
             force=force,
@@ -309,11 +326,17 @@ def create(
     if module:
         config = _attach_registry_modules(config, module)
 
+    try:
+        resolved = resolve(config)
+    except ResolveError as exc:
+        console.print(f"[red]error[/red]: {exc}")
+        raise typer.Exit(code=2) from exc
+
     if dry_run:
         # Dump the resolved config (the writer resolves too, so this is exactly
         # what would be built) and write nothing. `end=""`/`markup=False` keep
         # the output verbatim and parseable - no rich markup, no extra newline.
-        console.print(dump_config(resolve(config), output_format or "yaml"), end="", markup=False)
+        console.print(dump_config(resolved, output_format or "yaml"), end="", markup=False)
         raise typer.Exit()
 
     try:
@@ -324,6 +347,8 @@ def create(
 
     console.print(f"[green]created[/green] {target}")
     console.print(f"  {len(files)} file(s) written")
+    if is_prerelease(config.ignition_version):
+        console.print(f"  [yellow]note[/yellow]: Ignition {config.ignition_version} is a prerelease; use it for testing, not production")
     console.print()
     console.print("Next steps:")
     console.print(f"  cd {target}")
@@ -366,6 +391,16 @@ def _validate_create_flags(*, arch: str | None, from_file: Path | None, dry_run:
         raise typer.Exit(code=2)
 
 
+def _validate_ignition_version(version: str | None) -> None:
+    """Exit with code 2 unless ``version`` is a version of a supported Ignition line."""
+    if version is None:
+        return
+    lines = default_builtin_catalog().lines
+    if not is_version(version) or ignition_line_of(version) not in lines:
+        console.print(f"[red]error[/red]: unsupported --ignition-version '{version}'; use a full version on one of these lines: {', '.join(lines)}")
+        raise typer.Exit(code=2)
+
+
 def _load_from_file(from_file: Path, name: str) -> ProjectConfig:
     """Load a config file, override its name with the CLI argument, or exit cleanly.
 
@@ -388,6 +423,7 @@ def _build_from_arch(
     name: str,
     arch: str,
     *,
+    ignition_version: str | None,
     spokes: int,
     frontends: int,
     force: bool,
@@ -418,6 +454,7 @@ def _build_from_arch(
     # overlay on; build_architecture defaults the slug to 'chariot' when iiot is
     # on without an explicit broker.
     options = ArchOptions(
+        ignition_version=ignition_version,
         spokes=spokes,
         frontends=frontends,
         force=force,
@@ -443,10 +480,10 @@ def _build_from_arch(
     return config
 
 
-def _run_wizard_or_exit(name: str) -> ProjectConfig:
+def _run_wizard_or_exit(name: str, ignition_version: str | None) -> ProjectConfig:
     """Run the interactive wizard, surfacing cancellation as a clean non-zero exit."""
     try:
-        return run_wizard(name)
+        return run_wizard(name, ignition_version=ignition_version)
     except KeyboardInterrupt as exc:
         console.print("[yellow]cancelled[/yellow]")
         raise typer.Exit(code=130) from exc
@@ -461,15 +498,10 @@ def _attach_registry_modules(config: ProjectConfig, specs: list[str]) -> Project
     mount the cached .modl and whitelist/accept its identifier.
     """
     from ignition_stack.catalog.registry import RegistryError, RegistryStore
-    from ignition_stack.catalog.resolver import (
-        ResolutionError,
-        candidates,
-        ignition_line_of,
-        resolve,
-        satisfies,
-    )
+    from ignition_stack.catalog.resolver import ResolutionError, candidates, satisfies
+    from ignition_stack.catalog.resolver import resolve as resolve_module
 
-    ignition_version = config.ignition_image.rsplit(":", 1)[-1]
+    ignition_version = config.ignition_version
     store = RegistryStore()
     try:
         entries = store.load().entries
@@ -488,7 +520,7 @@ def _attach_registry_modules(config: ProjectConfig, specs: list[str]) -> Project
                     raise ResolutionError(f"'{name}@{want_version}' is not registered for Ignition {ignition_version} (line {line}); see `ignition-stack modules versions {name}`")
                 entry = matches[0]
             else:
-                entry = resolve(entries, name, ignition_version)
+                entry = resolve_module(entries, name, ignition_version)
         except ResolutionError as exc:
             console.print(f"[red]error[/red]: {exc}")
             raise typer.Exit(code=2) from exc
@@ -498,6 +530,7 @@ def _attach_registry_modules(config: ProjectConfig, specs: list[str]) -> Project
                 name=entry.name,
                 module_identifier=entry.module_identifier,
                 module_version=entry.module_version,
+                ignition_line=ignition_line_of(entry.ignition_line),
                 install_path=entry.install_path,
                 sha256=entry.sha256,
                 requires_license_env=entry.requires_license_env,

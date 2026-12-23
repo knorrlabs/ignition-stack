@@ -38,7 +38,8 @@ from rich.console import Console
 from rich.table import Table
 
 from ignition_stack.architectures import ArchOptions, apply_iiot
-from ignition_stack.catalog.builtins import default_builtin_catalog, jdbc_driver_for
+from ignition_stack.catalog.builtins import builtin_catalog_for, jdbc_driver_for
+from ignition_stack.catalog.loader import default_catalog
 from ignition_stack.config import ProjectConfig, ServiceAttachment, ServiceInstance, dump_config
 from ignition_stack.services.loader import load_all_services
 from ignition_stack.services.manifest import ServiceManifest
@@ -329,8 +330,10 @@ def _ask_mcp_dropin(prompter: Prompter, slug: str, working: ProjectConfig) -> bo
     Restores the wizard access lost when the mcp-n8n profile was removed in Phase
     A: n8n drives MCP workflows, and ``mcp_dropin`` scaffolds the EA module's
     drop-in dir. Only asked for n8n, and only when the flag is not already set.
+    Ignition 2027 has no MCP module (Catalyst Agent replaces it), so it is not
+    asked there.
     """
-    if slug != "n8n" or working.mcp_dropin:
+    if slug != "n8n" or working.mcp_dropin or not default_catalog().supports_line("mcp-module", working.ignition_line):
         return False
     return prompter.confirm("Scaffold the Ignition MCP module drop-in (modules/dropin/) for n8n?", default=False)
 
@@ -385,7 +388,7 @@ def _action_modules(prompter: Prompter, working: ProjectConfig) -> ProjectConfig
         return working
     choices = module_choices_for_gateway(working, gw)
     chosen = set(prompter.checkbox(f"Modules to enable on '{gw.name}':", choices))
-    all_slugs = default_builtin_catalog().slugs
+    all_slugs = builtin_catalog_for(working.ignition_line).slugs
     disable = sorted(all_slugs - chosen)
 
     def mutate(c: ProjectConfig) -> None:
@@ -571,7 +574,7 @@ def module_choices_for_gateway(working: ProjectConfig, gw) -> list[tuple[str, st
     database. An already-customized gateway is prechecked with its current
     enabled set (every built-in not in ``disable_builtins``).
     """
-    catalog = default_builtin_catalog()
+    catalog = builtin_catalog_for(working.ignition_line)
     all_slugs = catalog.slugs
     if gw.disable_builtins:
         prechecked = all_slugs - set(gw.disable_builtins)
@@ -666,7 +669,7 @@ def _attachers(working: ProjectConfig, instance_id: str) -> list[str]:
 
 def _print_composition(working: ProjectConfig) -> None:
     catalog = load_all_services()
-    builtin_total = len(default_builtin_catalog().slugs)
+    builtin_total = len(builtin_catalog_for(working.ignition_line).slugs)
 
     gateways = Table(title="Gateways", show_lines=False)
     for col in ("gateway", "edition", "role", "attachments", "modules", "builtins"):

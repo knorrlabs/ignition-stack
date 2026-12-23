@@ -123,6 +123,7 @@ from ignition_stack.architectures import (
     list_architectures,
 )
 from ignition_stack.config import ProjectConfig, ReverseProxyConfig, dump_config
+from ignition_stack.ignition_version import ignition_line_of
 from ignition_stack.services.resolver import resolve
 
 console = Console()
@@ -272,21 +273,22 @@ class Step:
     ask: Callable[[Prompter, dict[str, Any], bool], Any]
 
 
-def run_wizard(name: str, prompter: Prompter | None = None) -> ProjectConfig:
+def run_wizard(name: str, prompter: Prompter | None = None, ignition_version: str | None = None) -> ProjectConfig:
     """Run the wizard. Used by the CLI; raises if the user cancels at the summary.
 
     ``prompter`` defaults to a :class:`QuestionaryPrompter`. Tests pass a
-    scripted prompter to drive the wizard without a TTY.
+    scripted prompter to drive the wizard without a TTY. ``ignition_version``
+    picks the gateway image; ``None`` keeps the default.
     """
     if prompter is None:
         prompter = QuestionaryPrompter()
-    outcome = walk(name, prompter)
+    outcome = walk(name, prompter, ignition_version)
     if not outcome.confirmed:
         raise KeyboardInterrupt("wizard cancelled at summary")
     return outcome.config
 
 
-def walk(name: str, prompter: Prompter) -> WizardOutcome:
+def walk(name: str, prompter: Prompter, ignition_version: str | None = None) -> WizardOutcome:
     """Walk the decision tree and return the resolved config + summary.
 
     Pure modulo the prompter; no global state. The first prompt is the
@@ -301,10 +303,9 @@ def walk(name: str, prompter: Prompter) -> WizardOutcome:
     the cursor never runs before it. Returns a :class:`WizardOutcome` on
     completion.
     """
-    # Stash the project name under a reserved key (not a step name) so the
-    # services stage can build the architecture config to mutate. Ignored by
-    # _options_from_answers, which only reads the step-named answers.
-    answers: dict[str, Any] = {"_name": name}
+    # Stash the project name and Ignition version under reserved keys (not step
+    # names) so the services stage can build the architecture config to mutate.
+    answers: dict[str, Any] = {"_name": name, "_ignition_version": ignition_version}
     steps = WIZARD_STEPS
     i = 0
     history: list[int] = []
@@ -363,6 +364,7 @@ def _options_from_answers(answers: Mapping[str, Any]) -> ArchOptions:
         database_kind=answers.get("database"),
         redundant_role=redundant_role,
         disable_builtins=answers.get("modules", ()),
+        ignition_version=answers.get("_ignition_version"),
         iiot=iiot,
         iiot_broker=iiot_broker,
     )
@@ -545,6 +547,7 @@ def _ask_disable_builtins(
     db_kind: str | None,
     prior_disable: tuple[str, ...] | None = None,
     allow_back: bool = False,
+    ignition_line: str = "",
 ) -> Any:
     """Pick the built-in modules to run, opt-in from a curated default set.
 
@@ -553,14 +556,14 @@ def _ask_disable_builtins(
     wizard pre-checks those plus the JDBC driver matching the chosen database.
     The common path is one keystroke - declining "Customize?" accepts that set
     as-is. Customizing opens a checkbox with the default set pre-checked, so the
-    user adds or removes from a sensible baseline instead of scrolling a 29-item
-    list. Whatever ends up *un*selected becomes the stored ``disable_builtins``;
+    user adds or removes from a sensible baseline instead of scrolling the
+    full list. Whatever ends up *un*selected becomes the stored ``disable_builtins``;
     the engine emits the inverse whitelist. Returning the inverse keeps the
     config model, the writer, and the non-interactive architecture path unchanged.
     """
-    from ignition_stack.catalog.builtins import default_builtin_catalog, jdbc_driver_for
+    from ignition_stack.catalog.builtins import builtin_catalog_for, jdbc_driver_for
 
-    catalog = default_builtin_catalog()
+    catalog = builtin_catalog_for(ignition_line)
     all_slugs = catalog.slugs
     prechecked = set(catalog.default_enabled_slugs)
     driver = jdbc_driver_for(db_kind)
@@ -750,13 +753,14 @@ def _summarize(config: ProjectConfig, arch_slug: str, options: ArchOptions) -> l
     lines = [
         f"architecture : {arch_slug}",
         f"project name : {config.name}",
+        f"ignition     : {config.ignition_version}",
         f"gateways     : {len(config.gateways)} ({', '.join(f'{g.name}={g.ignition_edition}' for g in config.gateways)})",
         f"database     : {', '.join(dbs) if dbs else 'none'}",
         f"services     : {', '.join(svcs) if svcs else '(none)'}",
         f"network split: {'on' if config.network_split else 'off'}",
         "redundancy   : " + (f"{options.redundant_role} (master + backup)" if options.redundant_role else "none"),
         "iiot         : " + (f"{options.iiot_broker or 'chariot'} (Transmission/Engine overlay)" if options.iiot else "off"),
-        "modules      : " + _enabled_modules_label(options.disable_builtins),
+        "modules      : " + _enabled_modules_label(options.disable_builtins, config.ignition_line),
         "exposure     : " + _proxy_label(config.reverse_proxy),
     ]
     if config.mcp_dropin:
@@ -781,7 +785,7 @@ def _proxy_label(proxy: ReverseProxyConfig | None) -> str:
     return f"reverse proxy — join network '{proxy.network}'"
 
 
-def _enabled_modules_label(disable_builtins: tuple[str, ...]) -> str:
+def _enabled_modules_label(disable_builtins: tuple[str, ...], ignition_line: str) -> str:
     """Render the kept (enabled) built-ins by display name for the summary.
 
     The opt-in model usually disables more than it keeps, so the summary shows
@@ -789,10 +793,10 @@ def _enabled_modules_label(disable_builtins: tuple[str, ...]) -> str:
     display name, which is the choice the user just made. ``disable_builtins``
     is the stored inverse; enabled is the catalog minus it.
     """
-    from ignition_stack.catalog.builtins import default_builtin_catalog
+    from ignition_stack.catalog.builtins import builtin_catalog_for
 
     disabled = set(disable_builtins)
-    kept = [m.name for m in sorted(default_builtin_catalog().modules, key=lambda m: m.name.lower()) if m.slug not in disabled]
+    kept = [m.name for m in sorted(builtin_catalog_for(ignition_line).modules, key=lambda m: m.name.lower()) if m.slug not in disabled]
     return ", ".join(kept) if kept else "(none - all built-ins disabled)"
 
 
@@ -868,6 +872,7 @@ def _step_modules(prompter: Prompter, answers: dict[str, Any], allow_back: bool)
         answers.get("database"),
         prior_disable=None if prior is _UNSET else prior,
         allow_back=allow_back,
+        ignition_line=ignition_line_of(answers.get("_ignition_version") or ""),
     )
 
 
@@ -912,6 +917,14 @@ def _step_services(prompter: Prompter, answers: dict[str, Any], allow_back: bool
 #: mean something (and are skipped in both walk directions otherwise). The
 #: summary is reached when the cursor runs past the end of this list. The
 #: plan and step counter (#60) render ``label`` for the applicable subset.
+def _iiot_available(answers: Mapping[str, Any]) -> bool:
+    """Whether the Cirrus Link MQTT modules have a build for the chosen Ignition line."""
+    from ignition_stack.catalog.loader import default_catalog
+
+    version = answers.get("_ignition_version")
+    return version is None or default_catalog().supports_line("mqtt-engine", ignition_line_of(version))
+
+
 WIZARD_STEPS: list[Step] = [
     Step("architecture", "Architecture", lambda a: True, _step_architecture),
     Step("spokes", "Spoke count", lambda a: a.get("architecture") == "hub-and-spoke", _step_spokes),
@@ -920,7 +933,7 @@ WIZARD_STEPS: list[Step] = [
     Step("edge_role", "Edge edition", lambda a: True, _step_edge_role),
     Step("network_split", "Network split", lambda a: a.get("architecture") in _MULTI_GATEWAY_ARCHITECTURES, _step_network_split),
     Step("redundancy", "Redundancy", lambda a: a.get("architecture") in _REDUNDANCY_ROLE, _step_redundancy),
-    Step("iiot", "IIoT", lambda a: True, _step_iiot),
+    Step("iiot", "IIoT", _iiot_available, _step_iiot),
     Step("modules", "Modules", lambda a: True, _step_modules),
     Step("exposure", "Exposure", lambda a: True, _step_exposure),
     Step("services", "Services", lambda a: True, _step_services),

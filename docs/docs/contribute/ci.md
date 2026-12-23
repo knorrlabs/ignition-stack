@@ -28,7 +28,7 @@ The Windows job adds one more explicit step that re-generates a project and fail
 
 ## `ci.yml`: Linux compose smoke
 
-The `compose-smoke` job runs only on `ubuntu-latest`. It generates a basic + Postgres project, runs `docker compose up -d`, and polls `http://localhost:9088/StatusPing` until the gateway reports `"state":"RUNNING"`. If the gateway never reaches RUNNING within the timeout, the job prints the compose logs and fails the build. It always tears the stack down with `docker compose down -v`, including its volumes.
+The `compose-smoke` job runs only on `ubuntu-latest`, once per Ignition line (8.3 and 2027), on the versions pinned in `builtin_modules.yaml`. It generates a basic + Postgres project, runs `docker compose up -d`, and polls `http://localhost:9088/StatusPing` until the gateway reports `"state":"RUNNING"`. If the gateway never reaches RUNNING within the timeout, the job prints the compose logs and fails the build. It always tears the stack down with `docker compose down -v`, including its volumes.
 
 This proves the generated stack boots a real gateway with no UI prompts, which is the whole point of the env-driven commissioning and file seeding.
 

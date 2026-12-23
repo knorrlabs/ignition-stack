@@ -18,7 +18,7 @@ from ignition_stack.config import DatabaseConfig, GatewayConfig, ProjectConfig
 @dataclass(frozen=True)
 class BasicArchitecture:
     slug: str = "basic"
-    summary: str = "One full Ignition 8.3 gateway + Postgres. The default starter stack."
+    summary: str = "One full Ignition gateway + Postgres. The default starter stack."
 
     def build(self, name: str, options: ArchOptions) -> ProjectConfig:
         gateway = GatewayConfig()

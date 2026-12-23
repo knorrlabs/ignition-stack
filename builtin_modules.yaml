@@ -19,8 +19,9 @@
 #          inductiveautomation/ignition:<tag>
 #   2. Read the loaded set from the gateway log lines:
 #        Starting up module '<identifier>' ... module-name=<name>
-#   3. Update `ignition_version` and the `modules` list below to match.
-#   The smoke guard test automates this comparison.
+#   3. Update that line's entry in `ignition_versions` and the `modules` list
+#      below to match.
+#   The smoke guard test automates this comparison for every line.
 #
 # `identifier` is the fully-qualified module id used verbatim in
 # GATEWAY_MODULES_ENABLED. `slug` is the friendly kebab name a user puts in
@@ -37,9 +38,12 @@
 
 version: 1
 
-# The exact Ignition image tag this built-in set was captured from. The guard
-# test only asserts a match when the running image reports this version.
-ignition_version: "8.3.11"
+# The exact image tag each Ignition line's built-in set was captured from. The
+# first line is the default. A module without `lines` ships on every line; one
+# with `lines` ships only on those.
+ignition_versions:
+  "8.3": "8.3.11"
+  "2027": "2027.2.0-beta4"
 
 modules:
   - slug: alarm-notification
@@ -54,6 +58,21 @@ modules:
     identifier: com.inductiveautomation.opcua.drivers.bacnet
     name: BACnet Driver
     default_enabled: false
+  - slug: beckhoff-ads-driver
+    identifier: com.inductiveautomation.opcua.drivers.beckhoff.ads
+    name: Beckhoff ADS Driver
+    default_enabled: false
+    lines: ["2027"]
+  - slug: catalyst-agent
+    identifier: com.inductiveautomation.catalyst.agent
+    name: Catalyst Agent
+    default_enabled: false
+    lines: ["2027"]
+  - slug: catalyst-core
+    identifier: com.inductiveautomation.catalyst.core
+    name: Catalyst Core
+    default_enabled: false
+    lines: ["2027"]
   - slug: dnp3-driver
     identifier: com.inductiveautomation.opcua.drivers.dnp3v2
     name: DNP3 Driver
@@ -62,6 +81,11 @@ modules:
     identifier: com.inductiveautomation.eam
     name: Enterprise Administration
     default_enabled: false
+  - slug: enterprise-historian
+    identifier: com.inductiveautomation.historian.enterprise
+    name: Enterprise Historian
+    default_enabled: false
+    lines: ["2027"]
   - slug: event-streams
     identifier: com.inductiveautomation.eventstream
     name: Event Streams

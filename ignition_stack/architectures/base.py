@@ -38,6 +38,7 @@ from ignition_stack.config import (
     ServiceAttachment,
     ServiceInstance,
 )
+from ignition_stack.ignition_version import with_image_version
 
 
 @dataclass(frozen=True)
@@ -102,6 +103,9 @@ class ArchOptions:
     ``build_architecture`` - the demo intent is "drop Vision/SFC everywhere",
     and per-gateway disabling stays a declarative-config-only feature. Slugs
     are validated against builtin_modules.yaml by ``GatewayConfig``."""
+
+    ignition_version: str | None = None
+    """Ignition version to run (``2027.2.0-beta4``). ``None`` keeps the default image."""
 
     iiot: bool = False
     """Overlay an MQTT/Sparkplug IIoT pipeline (a broker + Cirrus Link
@@ -224,6 +228,8 @@ def build_architecture(slug: str, name: str, options: ArchOptions) -> ProjectCon
     wizard alike.
     """
     config = get_architecture(slug).build(name, options)
+    if options.ignition_version is not None:
+        config.ignition_image = with_image_version(config.ignition_image, options.ignition_version)
     config = mark_redundant(config, options.redundant_role)
     config = apply_disable_builtins(config, options.disable_builtins)
     broker = (options.iiot_broker or _IIOT_DEFAULT_BROKER) if options.iiot else None

@@ -13,7 +13,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from ignition_stack.architectures import ArchOptions, build_architecture
-from ignition_stack.catalog.builtins import default_builtin_catalog
+from ignition_stack.catalog.builtins import builtin_catalog_for
 from ignition_stack.compose.engine import render_compose
 from ignition_stack.compose.writer import _render_env
 from ignition_stack.config import dump_config, load_config
@@ -316,7 +316,7 @@ def test_composer_per_gateway_modules_precheck_follows_that_gateways_db() -> Non
     assert not gw.disable_builtins  # pristine: no per-gateway module choice yet
     choices = module_choices_for_gateway(config, gw)
     prechecked = {value for value, _, checked in choices if checked}
-    catalog = default_builtin_catalog()
+    catalog = builtin_catalog_for("8.3")
     assert prechecked == catalog.default_enabled_slugs | {"mariadb-jdbc-driver"}
 
 
@@ -327,7 +327,7 @@ def test_module_choices_precheck_current_state_when_already_customized() -> None
     gw = config.gateways[0]
     choices = module_choices_for_gateway(config, gw)
     prechecked = {value for value, _, checked in choices if checked}
-    assert prechecked == default_builtin_catalog().slugs - {"vision", "sfc"}
+    assert prechecked == builtin_catalog_for("8.3").slugs - {"vision", "sfc"}
 
 
 # --------------------------------------------------------------------------- #
