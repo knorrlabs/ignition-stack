@@ -105,7 +105,9 @@ jobs:
       # A fresh gateway holds only the seed plus what Ignition creates itself,
       # so anything listed here is a resource `pull` should learn to skip.
       - name: pull finds nothing to copy from a fresh gateway
-        run: uv run ignition-stack pull "$RUNNER_TEMP/smoke" | tee /dev/stderr | grep -qx "gateway: up to date"
+        run: |
+          uv run ignition-stack pull "$RUNNER_TEMP/smoke" | tee pull.log
+          grep -qx "gateway: up to date" pull.log
 
       - name: Tear down (containers + volumes)
         if: always()
