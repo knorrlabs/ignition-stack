@@ -59,8 +59,12 @@ The **Wizard default** column shows what the wizard pre-checks: `on` for the cur
 | `alarm-notification` | Alarm Notification | on |
 | `allen-bradley-driver` | Allen-Bradley Driver | — |
 | `bacnet-driver` | BACnet Driver | — |
+| `beckhoff-ads-driver` | Beckhoff ADS Driver (2027 only) | — |
+| `catalyst-agent` | Catalyst Agent (2027 only) | — |
+| `catalyst-core` | Catalyst Core (2027 only) | — |
 | `dnp3-driver` | DNP3 Driver | — |
 | `enterprise-administration` | Enterprise Administration | — |
+| `enterprise-historian` | Enterprise Historian (2027 only) | — |
 | `event-streams` | Event Streams | — |
 | `historian-core` | Historian Core | on |
 | `iec-61850-driver` | IEC 61850 Driver | — |
@@ -89,4 +93,4 @@ The **Wizard default** column shows what the wizard pre-checks: `on` for the cur
 | `voice-notification` | Voice Notification | — |
 | `webdev` | WebDev | — |
 
-This list mirrors `builtin_modules.yaml`, the pinned set for the default Ignition image, where the `default_enabled` flag drives the wizard column. Disabling core modules other gateways depend on (for example `opc-ua`) can keep a gateway from reaching a working state; turn off only what the demo can do without.
+This list mirrors `builtin_modules.yaml`, the pinned set for each supported Ignition line, where the `default_enabled` flag drives the wizard column. Disabling core modules other gateways depend on (for example `opc-ua`) can keep a gateway from reaching a working state; turn off only what the demo can do without.

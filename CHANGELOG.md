@@ -6,7 +6,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Ignition 2027 stacks with `create --ignition-version`.** Pass an image tag
+  such as `2027.2.0-beta4`; it works with `--arch`, the wizard, and
+  `--from-file`. The default stays on 8.3. Verified on 2027.2.0-beta4, a
+  prerelease.
+- The built-in module list now knows which modules each Ignition line ships.
+  2027 adds Beckhoff ADS Driver, Catalyst Agent, Catalyst Core, and Enterprise
+  Historian.
+
 ### Changed
+
+- **`create` refuses modules the stack's Ignition line cannot load.** This covers
+  `--iiot`, the MCP drop-in, and saved `--module` builds on 2027. The gateway
+  would report RUNNING with those modules missing.
+- `modules add` treats every 2027 release as one line, `2027`, to match how
+  Ignition checks modules from 2027 on.
 
 - **New stacks run Ignition 8.3.11,** up from 8.3.6. Existing projects keep the
   version in their `.env`.

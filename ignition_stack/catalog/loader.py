@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 from importlib import resources
 from pathlib import Path
 
@@ -38,6 +39,12 @@ def load_catalog(path: Path | None = None) -> Catalog:
         return Catalog.model_validate(raw)
     except ValidationError as exc:
         raise CatalogLoadError(f"modules.yaml failed schema validation:\n{exc}") from exc
+
+
+@lru_cache(maxsize=1)
+def default_catalog() -> Catalog:
+    """The catalog shipped with the package, loaded once and cached."""
+    return load_catalog()
 
 
 def _read_yaml_text(path: Path | None) -> str:

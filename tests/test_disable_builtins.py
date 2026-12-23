@@ -46,10 +46,9 @@ def test_builtin_catalog_version_matches_default_image() -> None:
     """A fast guard (no Docker): if someone bumps the default Ignition image
     without re-deriving builtin_modules.yaml, the version drift is caught here.
     The smoke guard then verifies the module *set* against the live image."""
-    default_tag = ProjectConfig.model_fields["ignition_image"].default
-    assert default_tag.endswith(
-        f":{load_builtin_catalog().ignition_version}"
-    ), f"builtin_modules.yaml is pinned to {load_builtin_catalog().ignition_version} but the default image is {default_tag}; re-derive the built-in catalog"
+    default = ProjectConfig(name="demo")
+    captured = default_builtin_catalog().ignition_versions[default.ignition_line]
+    assert default.ignition_version == captured, f"builtin_modules.yaml is pinned to {captured} but the default image is {default.ignition_image}; re-derive the built-in catalog"
 
 
 def test_builtin_catalog_loads_and_has_unique_slugs() -> None:
@@ -191,7 +190,7 @@ def test_disabling_all_builtins_emits_empty_whitelist_not_omitted() -> None:
     """Disabling every built-in must emit an EMPTY whitelist (quarantines all),
     never omit the var - omission would silently re-enable everything, the exact
     inversion the feature exists to prevent."""
-    all_slugs = [m.slug for m in load_builtin_catalog().modules]
+    all_slugs = [m.slug for m in load_builtin_catalog().for_line("8.3").modules]
     config = ProjectConfig(
         name="demo",
         gateways=[GatewayConfig(name="gateway", disable_builtins=all_slugs)],

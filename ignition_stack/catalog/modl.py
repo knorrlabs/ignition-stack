@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from ignition_stack.catalog.resolver import ignition_line_of
+from ignition_stack.ignition_version import ignition_line_of
 
 MODULE_XML_NAME = "module.xml"
 

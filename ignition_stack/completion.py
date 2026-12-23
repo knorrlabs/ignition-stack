@@ -96,6 +96,17 @@ def complete_module_name(incomplete: str) -> list[str]:
     return [entry.name for entry in entries if entry.name.startswith(incomplete)]
 
 
+def complete_ignition_version(incomplete: str) -> list[str]:
+    """The version each supported Ignition line was verified on."""
+    try:
+        from ignition_stack.catalog.builtins import default_builtin_catalog
+
+        versions = default_builtin_catalog().ignition_versions.values()
+    except Exception:
+        return []
+    return [v for v in versions if v.startswith(incomplete)]
+
+
 def complete_disable_builtin(incomplete: str) -> list[tuple[str, str]]:
     """Built-in module slugs (with display name) matching the typed prefix.
 

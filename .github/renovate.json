@@ -6,7 +6,7 @@
   ],
   "customManagers": [
     {
-      "description": "The default Ignition version for new stacks, and the version builtin_modules.yaml was captured from. They move together; CI checks the module list against the image.",
+      "description": "The default Ignition version for new stacks, and the 8.3 version builtin_modules.yaml was captured from. They move together; CI checks the module list against the image.",
       "customType": "regex",
       "managerFilePatterns": [
         "/^ignition_stack/config/schema\\.py$/",
@@ -14,10 +14,23 @@
       ],
       "matchStrings": [
         "\"inductiveautomation/ignition:(?<currentValue>[^\"]+)\"",
-        "\\nignition_version: \"(?<currentValue>[^\"]+)\""
+        "\\n  \"8\\.3\": \"(?<currentValue>[^\"]+)\""
       ],
       "depNameTemplate": "inductiveautomation/ignition",
       "datasourceTemplate": "docker"
+    },
+    {
+      "description": "The Ignition 2027 version builtin_modules.yaml was captured from. Semver, so a beta moves to later betas and then to the release.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^builtin_modules\\.yaml$/"
+      ],
+      "matchStrings": [
+        "\\n  \"2027\": \"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "inductiveautomation/ignition",
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "semver"
     },
     {
       "description": "Default images for catalog services.",
@@ -43,6 +56,30 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "Each Ignition line keeps its own version. Making 2027 the default is a deliberate change, not an update.",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchPackageNames": [
+        "inductiveautomation/ignition"
+      ],
+      "matchCurrentValue": "/^8\\.3\\./",
+      "allowedVersions": "/^8\\.3\\./"
+    },
+    {
+      "description": "Changes between Ignition 2027 versions can add or remove built-in modules, so review them.",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchPackageNames": [
+        "inductiveautomation/ignition"
+      ],
+      "matchCurrentValue": "/^2027\\./",
+      "allowedVersions": "/^2027\\./",
+      "groupName": "ignition 2027",
+      "automerge": false
+    },
     {
       "description": "CI does not start the catalog services, so review their updates.",
       "matchManagers": [

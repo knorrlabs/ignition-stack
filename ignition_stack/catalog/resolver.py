@@ -2,7 +2,8 @@
 
 Third-party Ignition modules declare compatibility as a *floor*
 (``requiredIgnitionVersion``, a ``>=``) scoped to a major *line*: an 8.1-line
-build will not load on an 8.3 gateway, and vice-versa. So "give me embr-charts
+build will not load on an 8.3 gateway, and vice-versa. From 2027 the line is the
+year (see :mod:`ignition_stack.ignition_version`). So "give me embr-charts
 for Ignition 8.3.6" means: keep the registry entries on the 8.3 line whose floor
 is satisfied by 8.3.6, then pick the highest module version among them.
 
@@ -16,6 +17,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 
 from ignition_stack.catalog.registry import RegistryEntry
+from ignition_stack.ignition_version import ignition_line_of
 
 
 class ResolutionError(Exception):
@@ -44,24 +46,14 @@ def parse_version(value: str) -> tuple[int, ...]:
     return tuple(parts)
 
 
-def ignition_line_of(version: str) -> str:
-    """The major.minor *line* of an Ignition version (``8.3.6`` -> ``8.3``).
-
-    The line is the compatibility boundary between module artifacts; the patch
-    component is compared separately against each build's floor.
-    """
-    parts = version.split(".")
-    if len(parts) < 2:
-        return version
-    return f"{parts[0]}.{parts[1]}"
-
-
 def satisfies(entry: RegistryEntry, ignition_version: str) -> bool:
     """Whether ``entry`` can load on the given Ignition version.
 
-    Same major line AND the chosen version at or above the entry's floor.
+    Same line AND the chosen version at or above the entry's floor.
     """
-    if entry.ignition_line != ignition_line_of(ignition_version):
+    # Normalizing the entry's line keeps registries written before year-based
+    # lines existed working: those recorded a 2027 build as line "2027.2".
+    if ignition_line_of(entry.ignition_line) != ignition_line_of(ignition_version):
         return False
     return parse_version(ignition_version) >= parse_version(entry.min_ignition_version)
 
