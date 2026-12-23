@@ -71,7 +71,7 @@ def test_create_module_force_enables_disabled_dependency(make_modl, tmp_path: Pa
 
 def test_create_module_incompatible_with_stack_errors(make_modl, tmp_path: Path) -> None:
     env = _xdg(tmp_path)
-    # Only an 8.1-line build is cached; the default stack is Ignition 8.3.6.
+    # Only an 8.1-line build is cached; the default stack is on the 8.3 line.
     modl = make_modl(identifier="com.x.charts", name="X", version="6.2.0", required_ignition="8.1.49", filename="X-Ignition81-6.2.0.modl")
     assert runner.invoke(app, ["modules", "add", str(modl)], env=env).exit_code == 0
 

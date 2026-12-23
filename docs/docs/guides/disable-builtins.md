@@ -59,9 +59,11 @@ The **Wizard default** column shows what the wizard pre-checks: `on` for the cur
 | `alarm-notification` | Alarm Notification | on |
 | `allen-bradley-driver` | Allen-Bradley Driver | — |
 | `bacnet-driver` | BACnet Driver | — |
+| `dnp3-driver` | DNP3 Driver | — |
 | `enterprise-administration` | Enterprise Administration | — |
 | `event-streams` | Event Streams | — |
 | `historian-core` | Historian Core | on |
+| `iec-61850-driver` | IEC 61850 Driver | — |
 | `kafka-connector` | Kafka Connector | — |
 | `legacy-dnp3-driver` | Legacy DNP3 Driver | — |
 | `logix-driver` | Logix Driver | — |
@@ -84,6 +86,7 @@ The **Wizard default** column shows what the wizard pre-checks: `on` for the cur
 | `symbol-factory` | Symbol Factory | — |
 | `udp-and-tcp-drivers` | UDP and TCP Drivers | — |
 | `vision` | Vision | — |
+| `voice-notification` | Voice Notification | — |
 | `webdev` | WebDev | — |
 
 This list mirrors `builtin_modules.yaml`, the pinned set for the default Ignition image, where the `default_enabled` flag drives the wizard column. Disabling core modules other gateways depend on (for example `opc-ua`) can keep a gateway from reaching a working state; turn off only what the demo can do without.

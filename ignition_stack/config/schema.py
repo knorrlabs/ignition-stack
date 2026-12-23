@@ -519,7 +519,7 @@ class ProjectConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(description="Project name; used for compose project and gateway naming.")
-    ignition_image: str = Field(default="inductiveautomation/ignition:8.3.6")
+    ignition_image: str = Field(default="inductiveautomation/ignition:8.3.11")
     timezone: str = Field(default="UTC")
     admin_username: str = Field(default="admin")
     admin_password: str = Field(default="password")
