@@ -23,6 +23,8 @@ Two kinds of rule run here, per the hybrid-resolution decision in the design:
 
 from __future__ import annotations
 
+from ignition_stack.catalog.builtins import builtin_catalog_for, default_builtin_catalog
+from ignition_stack.catalog.loader import default_catalog
 from ignition_stack.config.schema import (
     GatewayConfig,
     ProjectConfig,
@@ -79,6 +81,7 @@ def resolve(config: ProjectConfig) -> ProjectConfig:
     _satisfy_required_capabilities(resolved, catalog)
     _apply_keycloak_database(resolved, catalog)
     _apply_jdbc_drivers(resolved, catalog)
+    _validate_ignition_line(resolved)
 
     return resolved
 
@@ -366,6 +369,40 @@ def _apply_keycloak_database(config: ProjectConfig, catalog: dict[str, ServiceMa
         return
     if "keycloak" not in db.extra_databases:
         db.extra_databases.append("keycloak")
+
+
+def _validate_ignition_line(config: ProjectConfig) -> None:
+    """Refuse modules that the stack's Ignition line cannot load.
+
+    Modules built for one line fault on another, and the gateway still reports
+    RUNNING, so a mismatched stack looks healthy while its modules are missing.
+    A custom image tag that names no known line (``latest``) is not checked.
+    """
+    line = config.ignition_line
+    if line not in default_builtin_catalog().lines:
+        return
+
+    shipped = builtin_catalog_for(line).slugs
+    absent = sorted({slug for gw in config.gateways for slug in gw.disable_builtins} - shipped)
+    if absent:
+        raise ResolveError(f"Ignition {config.ignition_version} does not ship built-in module(s): {', '.join(absent)}; remove them from disable_builtins")
+
+    extras = {em.name: em for em in config.extra_modules}
+    needed = {slug for gw in config.gateways for slug in gw.modules}
+    if config.mcp_dropin:
+        needed.add("mcp-module")
+    bundled = default_catalog()
+    known = {entry.name for entry in bundled.entries}
+    unsupported = []
+    for slug in sorted(needed):
+        if slug in extras:
+            built_for = extras[slug].ignition_line
+            if built_for is not None and built_for != line:
+                unsupported.append(slug)
+        elif slug in known and not bundled.supports_line(slug, line):
+            unsupported.append(slug)
+    if unsupported:
+        raise ResolveError(f"no build for Ignition {line} is available for module(s): {', '.join(unsupported)}; modules built for another Ignition line will not load")
 
 
 def _apply_jdbc_drivers(config: ProjectConfig, catalog: dict[str, ServiceManifest]) -> None:

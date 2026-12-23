@@ -25,6 +25,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
+from ignition_stack.ignition_version import ignition_line_of
+
 # Sentinel for catalog entries whose sha256 has not yet been pinned by a
 # maintainer (e.g. fresh release the maintainer is in the middle of
 # bumping). `modules validate` rejects this so a half-bumped catalog
@@ -143,3 +145,7 @@ class Catalog(BaseModel):
     def for_ignition(self, ignition_version: str) -> list[CatalogEntry]:
         """Entries verified against the given exact Ignition version."""
         return [e for e in self.entries if ignition_version in e.ignition_versions]
+
+    def supports_line(self, name: str, line: str) -> bool:
+        """Whether the named entry is verified on any version of an Ignition line."""
+        return any(e.name == name and line in {ignition_line_of(v) for v in e.ignition_versions} for e in self.entries)

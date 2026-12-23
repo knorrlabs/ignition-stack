@@ -39,7 +39,8 @@ from typing import TYPE_CHECKING
 from jinja2 import Environment, PackageLoader, StrictUndefined
 from ruamel.yaml import YAML
 
-from ignition_stack.catalog.builtins import default_builtin_catalog
+from ignition_stack.catalog.builtins import builtin_catalog_for
+from ignition_stack.ignition_version import is_version
 from ignition_stack.services.loader import load_all_services, load_service
 
 if TYPE_CHECKING:
@@ -363,7 +364,7 @@ def _ignition_context(ctx: dict[str, object], config: ProjectConfig, multi: bool
         # that disabling EVERY built-in emits an empty whitelist - which quarantines
         # all, matching intent - instead of omitting the var and re-enabling all.
         "disable_active": bool(gw.disable_builtins),
-        "modules_enabled": _modules_enabled_for(gw, ctx["module_identifiers"], _extra_depends_for(gw, config)),  # type: ignore[arg-type]
+        "modules_enabled": _modules_enabled_for(gw, config.ignition_line, ctx["module_identifiers"], _extra_depends_for(gw, config)),  # type: ignore[arg-type]
         "database_service": _gateway_database_service(gw, config),
         "networks": ctx["networks"],
         "proxy": _proxy_labels(gw, config),
@@ -459,7 +460,7 @@ def _extra_depends_for(gw: GatewayConfig, config: ProjectConfig) -> str:
     return ",".join(deps)
 
 
-def _modules_enabled_for(gw: GatewayConfig, module_identifiers: str, extra_depends: str = "") -> str:
+def _modules_enabled_for(gw: GatewayConfig, ignition_line: str, module_identifiers: str, extra_depends: str = "") -> str:
     """The GATEWAY_MODULES_ENABLED whitelist VALUE for this gateway.
 
     GATEWAY_MODULES_ENABLED is a strict whitelist: if set, every built-in not
@@ -469,14 +470,14 @@ def _modules_enabled_for(gw: GatewayConfig, module_identifiers: str, extra_depen
     empty whitelist downstream (quarantines all), rather than silently omitting
     the var and re-enabling everything.
 
-    When something is disabled the whitelist must be complete: every built-in the
-    user did not disable, PLUS any third-party modules we added
+    When something is disabled the whitelist must be complete: every built-in
+    ``ignition_line`` ships that the user did not disable, PLUS any third-party modules we added
     (``module_identifiers``) - or those added modules would be quarantined too.
     Returns '' when nothing is disabled (the var is omitted in that case).
     """
     if not gw.disable_builtins:
         return ""
-    enabled = default_builtin_catalog().identifiers_excluding(gw.disable_builtins)
+    enabled = builtin_catalog_for(ignition_line).identifiers_excluding(gw.disable_builtins)
     added = [ident for ident in (*module_identifiers.split(","), *extra_depends.split(",")) if ident]
     enabled.extend(ident for ident in added if ident not in enabled)
     return ",".join(enabled)
@@ -531,11 +532,12 @@ def _describe(config: ProjectConfig) -> str:
     registry (== input) order to keep the header text byte-stable.
     """
     n = len(config.gateways)
+    product = f"Ignition {config.ignition_line}" if is_version(config.ignition_version) else "Ignition"
     db = config.database_instance()
     services = [inst.id for inst in config.non_database_instances()]
     if n == 1 and db is not None and db.service == "postgres" and not services:
-        return "Walking skeleton: one Ignition 8.3 gateway, one Postgres, env-driven commissioning so first boot needs no UI."
-    parts = [f"{n} Ignition 8.3 gateway{'s' if n != 1 else ''}"]
+        return f"Walking skeleton: one {product} gateway, one Postgres, env-driven commissioning so first boot needs no UI."
+    parts = [f"{n} {product} gateway{'s' if n != 1 else ''}"]
     if db is not None:
         parts.append(f"one {db.service}")
     parts.extend(services)

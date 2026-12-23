@@ -33,7 +33,7 @@ from ignition_stack.architectures import (
     list_architectures,
     spoke_advisory,
 )
-from ignition_stack.catalog.builtins import default_builtin_catalog, jdbc_driver_for
+from ignition_stack.catalog.builtins import builtin_catalog_for, jdbc_driver_for
 from ignition_stack.catalog.loader import load_catalog
 from ignition_stack.cli import app
 from ignition_stack.compose.engine import render_compose
@@ -865,7 +865,7 @@ def test_wizard_summary_decline_marks_unconfirmed() -> None:
 def _expected_lean_disable(db_kind: str) -> tuple[str, ...]:
     """The disable_builtins the decline path should yield for ``db_kind``: every
     built-in outside the curated default set and the matching JDBC driver."""
-    cat = default_builtin_catalog()
+    cat = builtin_catalog_for("8.3")
     enabled = set(cat.default_enabled_slugs)
     driver = jdbc_driver_for(db_kind)
     if driver is not None:
@@ -954,7 +954,7 @@ def test_wizard_modules_customize_inverts_enabled_selection() -> None:
     outcome = walk("demo", prompter)
     assert outcome.confirmed
 
-    all_slugs = default_builtin_catalog().slugs
+    all_slugs = builtin_catalog_for("8.3").slugs
     expected = tuple(sorted(all_slugs - {"perspective", "vision"}))
     assert outcome.options.disable_builtins == expected
     disabled = set(outcome.options.disable_builtins)

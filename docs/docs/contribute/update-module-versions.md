@@ -10,10 +10,13 @@ Every third-party module and JDBC driver the CLI knows how to download, verify, 
 ## Bumping an entry for a new Ignition release
 
 1. Confirm the third-party module's compatibility with the target
-   Ignition 8.3.x (vendor matrix; for Cirrus Link, `docs.chariot.io`).
+   Ignition version (vendor matrix; for Cirrus Link, `docs.chariot.io`).
 2. Add the new version string to that entry's `ignition_versions` list.
-   Resolution is exact-match, so do not drop the previous version until
+   `modules list --ignition-version` and `modules download --ignition-version`
+   match it exactly, so do not drop the previous version until
    it falls out of support.
+   `create` refuses a module with no version on the stack's Ignition line, so
+   adding a 2027 version is what allows the module in 2027 stacks.
 3. Download the artifact and compute the hash:
    ```sh
    shasum -a 256 path/to/Module.modl

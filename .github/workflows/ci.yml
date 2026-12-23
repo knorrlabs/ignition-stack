@@ -68,7 +68,16 @@ jobs:
           PY
 
   compose-smoke:
-    name: Linux compose up smoke (gateway reaches RUNNING)
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Branch rules require this exact name.
+          - name: Linux compose up smoke (gateway reaches RUNNING)
+            line: "8.3"
+          - name: Linux compose up smoke (Ignition 2027)
+            line: "2027"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -82,6 +91,7 @@ jobs:
         run: >-
           uv run ignition-stack create smoke
           --arch basic -o "$RUNNER_TEMP"
+          --ignition-version "$(uv run python -c "from ignition_stack.catalog.builtins import default_builtin_catalog as c; print(c().ignition_versions['${{ matrix.line }}'])")"
 
       - name: docker compose up -d
         working-directory: ${{ runner.temp }}/smoke
@@ -110,4 +120,4 @@ jobs:
       # A built-in module missing from builtin_modules.yaml is switched off
       # whenever a user disables any other, so check the list against the image.
       - name: Built-in module list matches the gateway image
-        run: uv run --extra dev pytest -m smoke tests/test_builtin_catalog_smoke.py
+        run: uv run --extra dev pytest -m smoke "tests/test_builtin_catalog_smoke.py::test_builtin_catalog_matches_live_image[${{ matrix.line }}]"

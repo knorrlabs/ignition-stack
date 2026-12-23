@@ -83,6 +83,7 @@ const sidebars: SidebarsConfig = {
       items: [
         "guides/wizard",
         "guides/declarative-config",
+        "guides/ignition-2027",
         "guides/iiot-overlay",
         "guides/reverse-proxy",
         "guides/redundancy",
