@@ -326,7 +326,7 @@ def _ignition_context(ctx: dict[str, object], config: ProjectConfig, multi: bool
     # spike itself notes mirrors the publicdemo-all dev stack: 8088 / no-SSL /
     # Unrestricted). Two kinds of GAN link ride this same plain, auto-approving
     # path:
-    #  - Redundancy: the backup points an outgoing connection at its master and
+    #  - Redundancy: the backup dials its master through redundancy.xml and
     #    must NOT be renamed via -n (it adopts the master's system name on sync).
     #  - Multi-gateway architectures: each gateway names its peers in gan_outgoing
     #    (scaleout frontend -> backend, hub-and-spoke spoke -> hub).
@@ -339,7 +339,10 @@ def _ignition_context(ctx: dict[str, object], config: ProjectConfig, multi: bool
 
     # HOST/PORT/ENABLESSL trio per outgoing connection (all plain, SSL off).
     gan_outgoing: list[dict[str, object]] = []
-    if is_backup:
+    # A seeded redundancy.xml already makes the backup dial its master. A second,
+    # generic connection races it: the master rejects one as a duplicate, and if
+    # it drops the redundancy link both nodes stay Active and never pair.
+    if is_backup and not gw.redundancy.seed_redundancy_xml:
         gan_outgoing.append({"host": gw.redundancy.peer, "port": gw.redundancy.gan_port})
     gan_outgoing.extend({"host": peer, "port": 8088} for peer in gw.gan_outgoing)
 

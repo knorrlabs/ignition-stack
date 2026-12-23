@@ -46,15 +46,21 @@ if [ ! -f "${DATA_DIR}/.ignition-seed-complete" ]; then
   # for any gateway that lists modules or JDBC drivers; gateways without
   # any skip this block harmlessly. Third-party .modl files go to
   # user-lib/modules (the companion ACCEPT_MODULE_* env vars on the gateway
-  # service tell Ignition to trust + load them on boot); JDBC .jar drivers
-  # go to user-lib/jdbc where the gateway's driver configs expect them.
+  # service tell Ignition to trust + load them on boot). Since 8.3 a JDBC
+  # .jar is loaded only from its database-driver resource, which must list it.
   if [ -d "/modules-cache" ]; then
     echo "Dropping cached .modl modules from /modules-cache -> ${DATA_DIR}/user-lib/modules"
     mkdir -p "${DATA_DIR}/user-lib/modules"
     cp /modules-cache/*.modl "${DATA_DIR}/user-lib/modules/" 2>/dev/null || true
-    echo "Dropping cached .jar drivers from /modules-cache -> ${DATA_DIR}/user-lib/jdbc"
-    mkdir -p "${DATA_DIR}/user-lib/jdbc"
-    cp /modules-cache/*.jar "${DATA_DIR}/user-lib/jdbc/" 2>/dev/null || true
+    MYSQL_DRIVER_DIR="${DATA_DIR}/config/resources/core/ignition/database-driver/MySQL"
+    for jar in /modules-cache/mysql-connector-j-*.jar; do
+      if [ -f "${jar}" ] && [ -f "${MYSQL_DRIVER_DIR}/resource.json" ]; then
+        echo "Adding ${jar} -> ${MYSQL_DRIVER_DIR}"
+        cp "${jar}" "${MYSQL_DRIVER_DIR}/"
+        sed -i "s/\"config.json\"/\"config.json\",\n    \"$(basename "${jar}")\"/" "${MYSQL_DRIVER_DIR}/resource.json"
+        break
+      fi
+    done
   fi
 
   # Seed redundancy.xml into the data root when this gateway is part of a

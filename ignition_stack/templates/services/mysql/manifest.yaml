@@ -11,7 +11,7 @@ provides:
   - mysql-compatible
 requires: []
 env: {}
-seeds_gateway_resources: false
+seeds_gateway_resources: true
 # One database per stack; never on an Edge gateway (see postgres manifest).
 singleton: true
 # issue #67: relax the singleton bound to attached instances, so a
@@ -25,4 +25,8 @@ connection:
   credential_env:
     - DB_USER
     - DB_PASSWORD
-post_setup: []
+post_setup:
+  - connection: mysql-driver
+    reason: >-
+      Ignition ships no MySQL driver, and the generated project does not
+      include the download.

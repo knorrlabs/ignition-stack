@@ -6,7 +6,7 @@ Covers the validation gates listed in 03-plan.md Phase 3:
   - manual-download skip with explanatory message
   - --offline fail-fast when artifact missing from cache
   - modules download writes to cache and the on-disk sha matches the catalog
-  - JDBC driver lands at user-lib/jdbc/
+  - JDBC driver lands in its database-driver resource
   - MCP entry is requires_manual_download: true and is skipped
 """
 
@@ -83,7 +83,7 @@ def test_bundled_modules_yaml_loads() -> None:
 
     mysql = catalog.by_name("mysql-jdbc")
     assert isinstance(mysql, JdbcDriverEntry)
-    assert "user-lib/jdbc/" in mysql.install_path
+    assert "/database-driver/MySQL/" in mysql.install_path
 
 
 def test_module_kind_requires_module_identifier(tmp_path: Path) -> None:

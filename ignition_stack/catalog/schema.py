@@ -11,7 +11,7 @@ accept env vars (`ACCEPT_MODULE_LICENSES`, `ACCEPT_MODULE_CERTS`) take
 **fully-qualified module identifiers, not paths** - while the
 volume-mount needs the in-container install path.
 JDBC drivers have no identifier and no accept-license env vars; they
-are simply files in `user-lib/jdbc/`.
+are simply files added to their `database-driver` config resource.
 
 A discriminated union (`kind: module | jdbc_driver`) keeps the two
 shapes statically separable so the compose generator emits the right
@@ -117,7 +117,7 @@ class ModuleEntry(_EntryBase):
 
 
 class JdbcDriverEntry(_EntryBase):
-    """A JDBC driver `.jar` dropped into `user-lib/jdbc/`."""
+    """A JDBC driver `.jar` added to its `database-driver` config resource."""
 
     kind: Literal["jdbc_driver"] = "jdbc_driver"
 

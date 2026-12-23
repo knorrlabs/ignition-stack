@@ -1,0 +1,21 @@
+## Add the MySQL driver and connection
+
+{{ reason }}
+
+Download the driver from the project directory **before** the first
+`docker compose up -d`:
+
+```sh
+ignition-stack modules download mysql-jdbc --cache-dir modules/cache
+```
+
+If the stack already ran without it, `make wipe` first. That deletes the stack's
+volumes, and the driver is installed only when a gateway starts on a new one.
+
+Then create the connection:
+
+- **Open the gateway UI:** {{ gateway_url }}
+- **Navigate to:** Config -> Databases -> Connections, and create a connection
+  with the MySQL driver.
+- **Copy from `.env`:** `DB_USER` and `DB_PASSWORD`. The connect URL is in the
+  Connections section below.

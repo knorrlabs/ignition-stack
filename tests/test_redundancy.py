@@ -8,8 +8,8 @@ Validation criteria from the Phase 4 plan:
 2. Scaleout ``--redundant backend`` and hub-and-spoke ``--redundant hub`` each
    produce a backup node for that role only; frontends/spokes are never paired.
 3. The rendered compose has separate volumes per node, both nodes on the
-   backend network, and the backup's ``GATEWAY_NETWORK_0_HOST`` set to the
-   master service name (golden + assertion).
+   backend network, and no generic Gateway Network connection from the backup
+   to its master (golden + assertion).
 4. ``POST-SETUP.md`` contains a redundancy-pairing section naming the master
    and backup and citing the GAN port.
 5. A redundant Edge role yields two Edge nodes; a mixed standard/Edge pair is
@@ -148,12 +148,10 @@ def test_redundant_compose_wiring() -> None:
     assert "backend" in services["backend"]["networks"]
     assert "backend" in services["backend-backup"]["networks"]
 
-    # The backup points its generic Gateway Network connection at the master
-    # service name, on the plain port, with SSL off (all three, not just HOST).
+    # The backup dials its master through redundancy.xml only. A second, generic
+    # connection makes the master reject one of them, which can split the pair.
     backup_env = services["backend-backup"]["environment"]
-    assert backup_env["GATEWAY_NETWORK_0_HOST"] == "backend"
-    assert str(backup_env["GATEWAY_NETWORK_0_PORT"]) == "8088"
-    assert backup_env["GATEWAY_NETWORK_0_ENABLESSL"] == "false"
+    assert not [key for key in backup_env if key.startswith("GATEWAY_NETWORK_0_")]
 
     # Open incoming GAN policy on both nodes so the plain link auto-approves.
     for node in ("backend", "backend-backup"):

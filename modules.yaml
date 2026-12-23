@@ -12,7 +12,8 @@
 #   3. For modules, set module_identifier to the FQID found in module.xml
 #      inside the .modl zip (NOT the install path).
 #   4. install_path is the absolute path inside the gateway container.
-#      Modules go under user-lib/modules/, drivers under user-lib/jdbc/.
+#      Modules go under user-lib/modules/, drivers in their database-driver
+#      resource (the gateway ignores user-lib/jdbc/ since 8.3).
 #
 # Note on the module-accept env vars:
 #   GATEWAY_MODULES_ENABLED, ACCEPT_MODULE_LICENSES, and ACCEPT_MODULE_CERTS
@@ -61,7 +62,7 @@ entries:
     ignition_versions: ["8.3.6"]
     download_url: https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/9.1.0/mysql-connector-j-9.1.0.jar
     sha256: 8776e2ebc46072c9a47ea59d98298c4273bd9f16a7b26b5dfa4744535aa26c62
-    install_path: /usr/local/bin/ignition/user-lib/jdbc/mysql-connector-j-9.1.0.jar
+    install_path: /usr/local/bin/ignition/data/config/resources/core/ignition/database-driver/MySQL/mysql-connector-j-9.1.0.jar
     requires_license_env: null
     requires_manual_download: false
 
