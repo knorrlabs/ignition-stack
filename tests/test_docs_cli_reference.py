@@ -117,6 +117,7 @@ def test_cli_reference_covers_every_option() -> None:
         "services/modbus-sim.md",
         "services/n8n.md",
         "guides/declarative-config.md",
+        "guides/deploy-with-stoker.md",
         "guides/redundancy.md",
         "guides/teardown.md",
         "reference/cli.md",
