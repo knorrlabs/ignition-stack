@@ -1,8 +1,9 @@
 name: pr-labels
 
-# pull_request_target is safe here only because no PR code is checked out and the title arrives via env.
+# GitHub blocks pull_request_target by default in public repositories, so this uses pull_request.
+# Its token is read-only on pull requests from forks, so those are skipped; label them by hand.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened]
 
 permissions: {}
@@ -10,6 +11,7 @@ permissions: {}
 jobs:
   label:
     name: label
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     concurrency:
       group: pr-labels-${{ github.event.pull_request.number }}
