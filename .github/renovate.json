@@ -3,5 +3,56 @@
   "extends": [
     "github>knorrlabs/renovate-config",
     "github>knorrlabs/renovate-config:ignition-automerge"
+  ],
+  "customManagers": [
+    {
+      "description": "The default Ignition version for new stacks, and the version builtin_modules.yaml was captured from. They move together; CI checks the module list against the image.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^ignition_stack/config/schema\\.py$/",
+        "/^builtin_modules\\.yaml$/"
+      ],
+      "matchStrings": [
+        "\"inductiveautomation/ignition:(?<currentValue>[^\"]+)\"",
+        "\\nignition_version: \"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "inductiveautomation/ignition",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "description": "Default images for catalog services.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^ignition_stack/templates/services/[^/]+/manifest\\.yaml$/"
+      ],
+      "matchStrings": [
+        "\\nimage: (?<depName>[^\\s:]+):(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "description": "Default database images, which repeat the ones in the service manifests.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^ignition_stack/config/schema\\.py$/"
+      ],
+      "matchStrings": [
+        "\"(?:postgres|mysql|mariadb|mongo)\": \"(?<depName>postgres|mysql|mariadb|mongo):(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "CI does not start the catalog services, so review their updates.",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchPackageNames": [
+        "!inductiveautomation/ignition"
+      ],
+      "groupName": "service images",
+      "automerge": false
+    }
   ]
 }
