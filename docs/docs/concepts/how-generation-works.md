@@ -42,7 +42,7 @@ Adding a service is a data change: drop a new directory in, and the engine, the 
 `services.resolver.resolve()` is a pure transformation run before anything renders. It expands two kinds of rule:
 
 - **Declarative** capability chains from each manifest's `requires`. Keycloak `requires: [sql-database]`, so selecting Keycloak with no database auto-adds Postgres (and a dedicated `keycloak` logical database created on first init).
-- **Imperative** couplings: a MySQL database attaches the `mysql-jdbc` driver to every gateway so the connector `.jar` lands in `user-lib/jdbc/`.
+- **Imperative** couplings: a MySQL database attaches the `mysql-jdbc` driver to every gateway so the connector `.jar` lands in its `database-driver` resource.
 
 The engine renders the resolved config verbatim and never adds or re-resolves services at render time, which keeps the resolution rules testable in isolation.
 

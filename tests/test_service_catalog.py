@@ -6,7 +6,7 @@ Validation criteria from 03-plan.md Phase 5:
    sourced from .env and its seed directory is copied into the generated
    project.
 2. Selecting Keycloak with no DB auto-adds a Postgres-compatible DB and a
-   keycloak schema; selecting MySQL places the JDBC driver in user-lib/jdbc/.
+   keycloak schema; selecting MySQL adds the JDBC driver to its database-driver resource.
 3. (Phase-5 smoke, opt-in) a generated standalone+Postgres+HiveMQ+OPC-UA-sim
    stack boots and the file-seedable db-connection shows configured in the UI.
    Lives in ``test_service_catalog_smoke.py`` behind the ``smoke`` marker.
@@ -223,10 +223,10 @@ def test_mysql_attaches_jdbc_driver_to_every_gateway() -> None:
         assert "mysql-jdbc" in gw.modules
 
 
-def test_mysql_jdbc_driver_targets_user_lib_jdbc() -> None:
-    """The attached driver's install path is user-lib/jdbc/ (where the gateway looks)."""
+def test_mysql_jdbc_driver_targets_driver_resource() -> None:
+    """The attached driver's install path is the driver's config resource (where the gateway looks)."""
     entry = load_catalog().by_name("mysql-jdbc")
-    assert "user-lib/jdbc/" in entry.install_path
+    assert "/database-driver/MySQL/" in entry.install_path
     assert entry.install_path.endswith(".jar")
 
 
@@ -234,7 +234,10 @@ def test_mysql_stack_creates_modules_cache_and_bootstrap_copies_jars(tmp_path: P
     write_project(ProjectConfig(name="my", database=DatabaseConfig(kind="mysql")), tmp_path / "my")
     assert (tmp_path / "my" / "modules" / "cache").is_dir()
     bootstrap = (tmp_path / "my" / "scripts" / "docker-bootstrap.sh").read_text(encoding="utf-8")
-    assert "user-lib/jdbc" in bootstrap and "*.jar" in bootstrap
+    assert "mysql-connector-j-*.jar" in bootstrap and "database-driver/MySQL" in bootstrap
+    driver = tmp_path / "my" / "services" / "ignition" / "config" / "resources" / "core" / "ignition" / "database-driver" / "MySQL"
+    assert json.loads((driver / "resource.json").read_text(encoding="utf-8"))["files"] == ["config.json"]
+    assert "modules download mysql-jdbc --cache-dir modules/cache" in (tmp_path / "my" / "POST-SETUP.md").read_text(encoding="utf-8")
 
 
 def test_unknown_service_is_rejected() -> None:

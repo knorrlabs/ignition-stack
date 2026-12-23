@@ -38,7 +38,7 @@ These were booted on 2027.2.0-beta4:
 | MCP module drop-in | 2027 has no MCP module. Its built-in Catalyst Agent module replaces it. |
 | Modules added with `modules add` | Each needs a 2027 build. Builds for 8.3 do not load. |
 
-MySQL stacks boot, but the MySQL driver has to be uploaded in the gateway UI, as on 8.3.
+MySQL stacks need the driver downloaded before the first start, as on 8.3. See [MySQL](../services/mysql.md#seeding).
 
 From 2027, module compatibility follows the year: a module built for 2027.2 loads on later 2027 releases, but not on 8.3 or on an earlier 2027 release.
 
