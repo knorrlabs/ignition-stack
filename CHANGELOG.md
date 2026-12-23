@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Redundant pairs no longer get stuck with both gateways active.** The backup
+  opened two connections to its master, and the master sometimes rejected the
+  one redundancy needs.
+- **The MySQL driver now loads.** Ignition stopped reading `user-lib/jdbc` in
+  8.3, so the driver goes into the gateway's MySQL driver resource instead.
+  `POST-SETUP.md` now says to download it.
+
 ### Internal
 
 - Escaped the literal dot in a test's `pytest.raises(match=...)` pattern so

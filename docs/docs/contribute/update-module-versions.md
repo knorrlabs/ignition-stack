@@ -39,8 +39,8 @@ Each `kind: module` entry carries two distinct strings:
   `ACCEPT_MODULE_CERTS` env vars accept. Never a path.
 - `install_path` is the absolute path inside the gateway container where
   the `.modl` is mounted/copied. Modules go under
-  `/usr/local/bin/ignition/user-lib/modules/`, JDBC drivers under
-  `/usr/local/bin/ignition/user-lib/jdbc/`.
+  `/usr/local/bin/ignition/user-lib/modules/`, JDBC drivers in
+  their `database-driver` resource under `/usr/local/bin/ignition/data/config/`.
 
 Confusing the two means the gateway places the file but refuses to
 auto-load it.
