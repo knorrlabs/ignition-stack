@@ -76,6 +76,10 @@ git push
 
 Stoker applies the commit to the running gateway without a restart.
 
+## Upgrade Ignition
+
+Each file in `stoker/values/` sets the Ignition image that your project was created with, because the Helm chart otherwise installs its own default version. To upgrade a cluster gateway, change `image.tag` there and run the `helm upgrade` command from `stoker/README.md` again. Upgrade your local stack to the same version first.
+
 ## Settings that differ on the cluster
 
 The cluster gateways run in the `prod` [deployment mode](https://docs.inductiveautomation.com/docs/8.3/platform/gateway/web-interface/platform/gateway-deployment-modes), and your local stack runs in `dev`. A resource in the `prod` collection replaces the one with the same name in `core`.

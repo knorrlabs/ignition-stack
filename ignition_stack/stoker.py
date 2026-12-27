@@ -11,8 +11,8 @@ module adds what the cluster needs on top:
   that lets Stoker call the gateway API. The local stack runs in ``dev`` mode
   and never loads it.
 
-Why the mode collection is needed, verified on Ignition 8.3.6: an API key can't
-be granted ``Authenticated/Roles/*``, and the default gateway permissions accept
+Why the mode collection is needed, verified on Ignition 8.3.6 (the result also
+works on 8.3.11 and 2027.2.0-beta4): an API key can't be granted ``Authenticated/Roles/*``, and the default gateway permissions accept
 nothing else, so every key gets HTTP 403 until ``security-levels`` defines a
 custom level and ``security-properties`` accepts it. Commissioning rewrites
 those permissions, so the values file skips it, which in turn means nothing
@@ -39,6 +39,7 @@ from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
 from ignition_stack.config.schema import GatewayConfig, ProjectConfig
+from ignition_stack.ignition_version import image_version
 from ignition_stack.pull import service_dir_name, source_gateways
 
 OUTPUT_DIR = "stoker"
@@ -126,6 +127,7 @@ def export_stoker(config: ProjectConfig, project_dir: Path, options: StokerOptio
         "api_key": credentials.api_key,
         "admin_password": credentials.admin_password,
         "gateways": [_gateway_context(config, gw, name, repo_path) for gw in gateways],
+        "image": _chart_image(config.ignition_image),
         "services": sorted(config.service_instances, key=lambda inst: inst.id),
         "notes": result.notes,
     }
@@ -154,6 +156,17 @@ def _validate(options: StokerOptions, namespace: str, repo_path: str) -> None:
 
 def _k8s_name(name: str) -> str:
     return name.replace("_", "-").strip("-")
+
+
+def _chart_image(image: str) -> dict[str, str]:
+    """``image`` as the chart's separate registry, repository and tag values."""
+    name = image.split("@", 1)[0]
+    registry, _, repository = name.partition("/")
+    # Docker's rule: the first part is a registry only if it looks like a host.
+    if not repository or not (set(registry) & {".", ":"} or registry == "localhost"):
+        registry, repository = "docker.io", name
+    path, slash, last = repository.rpartition("/")
+    return {"registry": registry, "repository": path + slash + last.partition(":")[0], "tag": image_version(image)}
 
 
 def _gateway_context(config: ProjectConfig, gw: GatewayConfig, name: str, repo_path: str) -> dict[str, str]:
