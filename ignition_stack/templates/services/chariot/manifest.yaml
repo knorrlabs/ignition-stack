@@ -3,7 +3,7 @@
 name: chariot
 kind: mqtt-broker
 summary: Cirrus Link Chariot (Sparkplug-native broker)
-image: cirruslink/chariot:3.0.0
+image: cirruslink/chariot:3.1.0
 image_env: CHARIOT_IMAGE
 network: backend
 provides:
