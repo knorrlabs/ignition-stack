@@ -108,7 +108,6 @@ services:
     environment:
       TZ: ${TZ}
       N8N_SECURE_COOKIE: "false"
-      N8N_RUNNERS_ENABLED: "true"
     ports:
       - "${N8N_PORT}:5678"
     networks:

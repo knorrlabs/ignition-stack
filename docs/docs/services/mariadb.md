@@ -9,7 +9,7 @@ MariaDB is a drop-in MySQL-compatible database. Unlike MySQL, Ignition ships a M
 
 | | |
 | --- | --- |
-| Image | `mariadb:11` (override with `MARIADB_IMAGE` in `.env`) |
+| Image | `mariadb:13` (override with `MARIADB_IMAGE` in `.env`) |
 | Catalog kind | `database` |
 | Provides | `sql-database`, `mysql-compatible` |
 | Requires | nothing |
