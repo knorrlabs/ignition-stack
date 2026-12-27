@@ -9,7 +9,7 @@ A single-node Kafka broker running in KRaft mode, for Event Streams demos. Ignit
 
 | | |
 | --- | --- |
-| Image | `confluentinc/cp-kafka:8.2.1` (override with `KAFKA_IMAGE` in `.env`) |
+| Image | `confluentinc/cp-kafka:8.4.1` (override with `KAFKA_IMAGE` in `.env`) |
 | Catalog kind | `streaming` |
 | Provides | `kafka-broker` |
 | Requires | nothing |

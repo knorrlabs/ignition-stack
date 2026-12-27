@@ -9,7 +9,7 @@ Chariot is Cirrus Link's MQTT broker and the primary pick for Sparkplug SCADA de
 
 | | |
 | --- | --- |
-| Image | `cirruslink/chariot:3.0.0` (override with `CHARIOT_IMAGE` in `.env`) |
+| Image | `cirruslink/chariot:3.1.0` (override with `CHARIOT_IMAGE` in `.env`) |
 | Catalog kind | `mqtt-broker` |
 | Provides | `mqtt-broker` |
 | Requires | nothing |

@@ -9,7 +9,7 @@ PostgreSQL is the default database for every architecture and the wizard's defau
 
 | | |
 | --- | --- |
-| Image | `postgres:18.1` (override with `POSTGRES_IMAGE` in `.env`) |
+| Image | `postgres:18.6` (override with `POSTGRES_IMAGE` in `.env`) |
 | Catalog kind | `database` |
 | Provides | `sql-database`, `postgres-compatible` |
 | Requires | nothing |

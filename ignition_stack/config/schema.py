@@ -25,9 +25,9 @@ _NAME_RE = re.compile(r"^[a-z][a-z0-9_-]*$")
 
 # Supported database kinds and their default images + .env image keys. The
 # default image is filled in when DatabaseConfig.image is left blank so a bare
-# DatabaseConfig(kind="mysql") resolves to a runnable image. Postgres stays
-# pinned to 18.1 to match the Phase-2 walking-skeleton golden; the others track
-# the current major tag (a demo tool, not a production pin).
+# DatabaseConfig(kind="mysql") resolves to a runnable image. Postgres pins a
+# minor version that Renovate updates; the others track the current major tag (a
+# demo tool, not a production pin).
 _DB_DEFAULT_IMAGE = {
     "postgres": "postgres:18.6",
     "mysql": "mysql:9",

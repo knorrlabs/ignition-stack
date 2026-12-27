@@ -22,7 +22,7 @@ import pytest
 from typer.testing import CliRunner
 
 from ignition_stack.cli import app
-from ignition_stack.config.schema import ProjectConfig
+from ignition_stack.config.schema import _DB_DEFAULT_IMAGE, ProjectConfig
 from ignition_stack.record import RECORD_DIR, has_record, read_record, record_path
 
 GOLDEN_DIR = Path(__file__).parent / "golden" / "standalone-postgres"
@@ -91,7 +91,7 @@ def test_create_env_carries_resolved_values(runner: CliRunner, tmp_path: Path) -
     assert "GATEWAY_NAME=my-stack\n" in env_text
     default_image = ProjectConfig.model_fields["ignition_image"].default
     assert f"IGNITION_IMAGE={default_image}\n" in env_text
-    assert "POSTGRES_IMAGE=postgres:18.1\n" in env_text
+    assert f"POSTGRES_IMAGE={_DB_DEFAULT_IMAGE['postgres']}\n" in env_text
 
 
 def test_every_generated_file_is_lf_only(runner: CliRunner, tmp_path: Path) -> None:
