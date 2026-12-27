@@ -23,7 +23,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`ignition-stack stoker` writes the files that deploy a project to
   Kubernetes.** It generates a GatewaySync for the
   [Stoker operator](https://github.com/knorrlabs/stoker-operator), Helm values
-  for each gateway, a git-ignored Secret, and a README with the commands. See
+  for each gateway, a git-ignored Secret, and a README with the commands. The
+  values pin the project's Ignition version, so a 2027 project isn't installed
+  as the chart's default 8.3. See
   [Deploy with Stoker](docs/docs/guides/deploy-with-stoker.md).
 
 ### Changed

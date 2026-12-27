@@ -17,7 +17,7 @@ from ignition_stack.architectures import ArchOptions, build_architecture
 from ignition_stack.cli import app
 from ignition_stack.compose import write_project
 from ignition_stack.record import read_record
-from ignition_stack.stoker import StokerExportError, StokerOptions, _admin_users, _api_token, export_stoker
+from ignition_stack.stoker import StokerExportError, StokerOptions, _admin_users, _api_token, _chart_image, export_stoker
 
 REPO = "https://github.com/acme/plant.git"
 PROD = "services/ignition/config/resources/prod"
@@ -76,6 +76,27 @@ def test_values_line_up_with_the_gatewaysync(project: Path) -> None:
     assert values["gateway"]["jvmArgs"] == ["-Dignition.config.mode=prod"]
     secret = _yaml(project / "stoker/secrets/gateway-secrets.yaml")
     assert secret["metadata"]["name"] == sync["spec"]["gateway"]["api"]["secretName"]
+
+
+def test_values_pin_the_image_the_stack_was_created_with(tmp_path: Path) -> None:
+    """Without a tag the chart installs its own default, such as 8.3.11 for a 2027 project."""
+    project = _project(tmp_path, ignition_version="2027.2.0-beta4")
+    _export(project)
+    image = _yaml(project / "stoker/values/gateway.yaml")["image"]
+    assert image == {"registry": "docker.io", "repository": "inductiveautomation/ignition", "tag": "2027.2.0-beta4"}
+
+
+@pytest.mark.parametrize(
+    ("image", "expected"),
+    [
+        ("inductiveautomation/ignition:8.3.11", ("docker.io", "inductiveautomation/ignition", "8.3.11")),
+        ("ghcr.io/acme/ignition:8.3.11", ("ghcr.io", "acme/ignition", "8.3.11")),
+        ("localhost:5000/ignition:plant-2", ("localhost:5000", "ignition", "plant-2")),
+        ("registry.acme.com:5000/scada/ignition", ("registry.acme.com:5000", "scada/ignition", "latest")),
+    ],
+)
+def test_image_splits_into_the_chart_values(image: str, expected: tuple[str, str, str]) -> None:
+    assert tuple(_chart_image(image).values()) == expected
 
 
 def test_hashes_match_what_ignition_produces() -> None:
