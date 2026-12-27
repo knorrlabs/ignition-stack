@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Annotated
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 
 class BuiltinCatalogLoadError(Exception):
@@ -61,6 +61,10 @@ class BuiltinModule(BaseModel):
             ),
         ),
     ]
+    lines: Annotated[
+        list[str] | None,
+        Field(default=None, description="Ignition lines that ship this module; None means every line in the catalog."),
+    ]
 
 
 class BuiltinCatalog(BaseModel):
@@ -69,9 +73,9 @@ class BuiltinCatalog(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     version: Annotated[int, Field(ge=1)]
-    ignition_version: Annotated[
-        str,
-        Field(min_length=1, description="Image tag this built-in set was captured from."),
+    ignition_versions: Annotated[
+        dict[str, str],
+        Field(min_length=1, description="Image tag the built-in set was captured from, keyed by Ignition line. The first line is the default."),
     ]
     modules: Annotated[list[BuiltinModule], Field(min_length=1)]
 
@@ -83,6 +87,29 @@ class BuiltinCatalog(BaseModel):
         if dupes:
             raise ValueError(f"duplicate built-in slugs: {', '.join(dupes)}")
         return modules
+
+    @model_validator(mode="after")
+    def _module_lines_known(self) -> BuiltinCatalog:
+        unknown = sorted({line for m in self.modules for line in m.lines or []} - set(self.ignition_versions))
+        if unknown:
+            raise ValueError(f"modules name Ignition lines missing from ignition_versions: {', '.join(unknown)}")
+        return self
+
+    @property
+    def lines(self) -> list[str]:
+        """The Ignition lines this catalog covers, default first."""
+        return list(self.ignition_versions)
+
+    def for_line(self, line: str) -> BuiltinCatalog:
+        """The built-ins one Ignition line ships.
+
+        An unknown line (a custom image tag such as ``latest``) gets the default
+        line's set.
+        """
+        if line not in self.ignition_versions:
+            line = self.lines[0]
+        modules = [m for m in self.modules if m.lines is None or line in m.lines]
+        return self.model_copy(update={"ignition_versions": {line: self.ignition_versions[line]}, "modules": modules})
 
     @property
     def slugs(self) -> set[str]:
@@ -134,13 +161,21 @@ def load_builtin_catalog(path: Path | None = None) -> BuiltinCatalog:
 
 @lru_cache(maxsize=1)
 def default_builtin_catalog() -> BuiltinCatalog:
-    """The built-in catalog shipped with the package, loaded once and cached.
+    """The built-in catalog shipped with the package, covering every Ignition line.
+
+    Use :func:`builtin_catalog_for` for the set one gateway image ships.
 
     The data file is immutable package data, so both config validation and the
     compose engine can share a single memoized read rather than re-parsing YAML
     on every gateway.
     """
     return load_builtin_catalog()
+
+
+@lru_cache(maxsize=8)
+def builtin_catalog_for(line: str) -> BuiltinCatalog:
+    """The shipped built-in catalog narrowed to one Ignition line."""
+    return default_builtin_catalog().for_line(line)
 
 
 def builtin_slugs() -> frozenset[str]:
@@ -172,7 +207,10 @@ def jdbc_driver_for(db_kind: str | None) -> str | None:
 
 
 def validate_disable_slugs(slugs: list[str]) -> None:
-    """Raise ``ValueError`` if any slug is not a known built-in.
+    """Raise ``ValueError`` if any slug is not a known built-in on any Ignition line.
+
+    A gateway does not know its image, so the per-line check runs later, in
+    ``services.resolver.resolve``.
 
     Shared by ``GatewayConfig`` field validation (construction-time) and
     ``architectures.apply_disable_builtins`` (post-construction mutation, which
