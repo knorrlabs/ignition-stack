@@ -16,6 +16,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from ignition_stack.ignition_version import ignition_line_of, image_version
+
 # Lowercase letters, digits, hyphen, underscore. Must start with a letter
 # because container_name / hostname need to be DNS-safe and Postgres
 # database names follow the same shape.
@@ -506,6 +508,7 @@ class ExtraModule(BaseModel):
     name: str = Field(description="Registry slug; also the gateway `modules` entry.")
     module_identifier: str = Field(description="FQ id, verbatim in GATEWAY_MODULES_ENABLED / ACCEPT_MODULE_*.")
     module_version: str = Field(description="Pinned resolved module version.")
+    ignition_line: str | None = Field(default=None, description="Ignition line the build targets; None in configs recorded before this field existed.")
     install_path: str = Field(description="In-container destination under user-lib/modules/.")
     sha256: str = Field(description="sha256 of the cached artifact.")
     requires_license_env: str | None = Field(default=None, description="Env var holding the license key; None for free modules.")
@@ -596,6 +599,16 @@ class ProjectConfig(BaseModel):
     # Phase 2 compatibility shims: these fields used to live on ProjectConfig
     # itself. Resolving them through gateways[0] / database keeps the CLI's
     # existing single-gateway output identical to Phase 2.
+    @property
+    def ignition_version(self) -> str:
+        """The gateway image's tag (``8.3.6``, ``2027.2.0-beta4``)."""
+        return image_version(self.ignition_image)
+
+    @property
+    def ignition_line(self) -> str:
+        """The compatibility line of the gateway image (``8.3``, ``2027``)."""
+        return ignition_line_of(self.ignition_version)
+
     @property
     def gateway_http_port(self) -> int:
         return self.gateways[0].http_port

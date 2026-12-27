@@ -46,7 +46,7 @@ class RegistryEntry(BaseModel):
     ]
     module_version: Annotated[str, Field(min_length=1, description="The module's own <version> (3- or 4-part).")]
     min_ignition_version: Annotated[str, Field(min_length=1, description="Compatibility floor (>=) from <requiredIgnitionVersion>.")]
-    ignition_line: Annotated[str, Field(pattern=r"^\d+\.\d+$", description="Major.minor line the build targets (e.g. 8.3).")]
+    ignition_line: Annotated[str, Field(pattern=r"^\d+(\.\d+)?$", description="Compatibility line the build targets (e.g. 8.3, or 2027).")]
     framework_version: str = Field(default="", description="Module-API contract version from <requiredFrameworkVersion>.")
     depends: tuple[str, ...] = Field(default=(), description="Dependency identifiers from <depends> (force-enabled in the whitelist).")
     sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$", description="Lowercase hex sha256 of the cached artifact (trust-on-first-use).")]
