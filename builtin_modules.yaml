@@ -39,7 +39,7 @@ version: 1
 
 # The exact Ignition image tag this built-in set was captured from. The guard
 # test only asserts a match when the running image reports this version.
-ignition_version: "8.3.6"
+ignition_version: "8.3.11"
 
 modules:
   - slug: alarm-notification
@@ -54,6 +54,10 @@ modules:
     identifier: com.inductiveautomation.opcua.drivers.bacnet
     name: BACnet Driver
     default_enabled: false
+  - slug: dnp3-driver
+    identifier: com.inductiveautomation.opcua.drivers.dnp3v2
+    name: DNP3 Driver
+    default_enabled: false
   - slug: enterprise-administration
     identifier: com.inductiveautomation.eam
     name: Enterprise Administration
@@ -66,6 +70,10 @@ modules:
     identifier: com.inductiveautomation.historian
     name: Historian Core
     default_enabled: true
+  - slug: iec-61850-driver
+    identifier: com.inductiveautomation.opcua.drivers.iec61850
+    name: IEC 61850 Driver
+    default_enabled: false
   - slug: kafka-connector
     identifier: com.inductiveautomation.connectors.kafka
     name: Kafka Connector
@@ -153,6 +161,10 @@ modules:
   - slug: vision
     identifier: com.inductiveautomation.vision
     name: Vision
+    default_enabled: false
+  - slug: voice-notification
+    identifier: com.inductiveautomation.phone-notification
+    name: Voice Notification
     default_enabled: false
   - slug: webdev
     identifier: com.inductiveautomation.webdev

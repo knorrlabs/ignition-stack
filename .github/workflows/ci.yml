@@ -106,3 +106,8 @@ jobs:
         if: always()
         working-directory: ${{ runner.temp }}/smoke
         run: docker compose --env-file .env down -v
+
+      # A built-in module missing from builtin_modules.yaml is switched off
+      # whenever a user disables any other, so check the list against the image.
+      - name: Built-in module list matches the gateway image
+        run: uv run --extra dev pytest -m smoke tests/test_builtin_catalog_smoke.py
