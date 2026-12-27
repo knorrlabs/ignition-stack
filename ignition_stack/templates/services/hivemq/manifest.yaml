@@ -2,7 +2,7 @@
 name: hivemq
 kind: mqtt-broker
 summary: HiveMQ Community Edition
-image: hivemq/hivemq-ce:2025.5
+image: hivemq/hivemq-ce:2026.6
 image_env: HIVEMQ_IMAGE
 network: backend
 provides:
