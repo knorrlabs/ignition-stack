@@ -42,6 +42,8 @@ Everything that ships in the generated project is hand-readable: `docker-compose
 | Command | What it does |
 | --- | --- |
 | `create <name>` | Generate a project at `./<name>/` from an architecture and a few prompts. |
+| `pull` | Copy projects and gateway config from the running stack back into `services/`. |
+| `stoker` | Write the files that [deploy the project to Kubernetes](docs/docs/guides/deploy-with-stoker.md) with the Stoker operator. |
 | `modules` | Download, verify, and manage the `.modl` / JDBC catalog. |
 
 See the [CLI reference](docs/docs/reference/cli.md) for every command, argument, and option.
