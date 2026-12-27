@@ -3,7 +3,7 @@
 name: mariadb
 kind: database
 summary: MariaDB database (MySQL-compatible), driver built into Ignition
-image: mariadb:11
+image: mariadb:13
 image_env: MARIADB_IMAGE
 network: backend
 provides:
