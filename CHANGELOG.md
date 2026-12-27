@@ -15,6 +15,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The built-in module list now knows which modules each Ignition line ships.
   2027 adds Beckhoff ADS Driver, Catalyst Agent, Catalyst Core, and Enterprise
   Historian.
+- **`ignition-stack pull` copies gateway edits back into the project.** Projects
+  and config made in the Designer or the web UI used to stay in the Docker
+  volume. `pull` brings them into `services/`, and leaves out what Ignition
+  creates itself, the local admin login and API keys. `--dry-run` lists the
+  changes first.
+- **`ignition-stack stoker` writes the files that deploy a project to
+  Kubernetes.** It generates a GatewaySync for the
+  [Stoker operator](https://github.com/knorrlabs/stoker-operator), Helm values
+  for each gateway, a git-ignored Secret, and a README with the commands. See
+  [Deploy with Stoker](docs/docs/guides/deploy-with-stoker.md).
 
 ### Changed
 

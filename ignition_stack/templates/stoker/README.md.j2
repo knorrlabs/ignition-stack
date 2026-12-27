@@ -1,0 +1,87 @@
+# Deploy {{ project }} with Stoker
+
+`ignition-stack stoker` wrote these files. They deploy {{ "this gateway" if gateways | length == 1 else "these gateways" }} to Kubernetes and keep {{ "it" if gateways | length == 1 else "them" }} in sync with Git.
+
+| File | What it is |
+| --- | --- |
+| `gatewaysync.yaml` | Which files in Git belong to which gateway |
+| `values/` | One Helm values file per gateway |
+| `secrets/gateway-secrets.yaml` | The API key and admin password. Ignored by Git, so keep a copy somewhere safe. |
+
+The `{{ mode }}` config collection under each `services/<gateway>/config/resources/` holds what differs from your local stack. A resource there replaces the one with the same name in `core`.
+
+## Before you begin
+
+You need a Kubernetes cluster with [cert-manager and the Stoker operator installed](https://knorrlabs.github.io/stoker-operator/installation), plus `kubectl` and `helm`.
+
+## Deploy
+
+Run every command from the project directory.
+
+1. Commit and push. Stoker reads `{{ ref }}` from `{{ repo }}`, so nothing deploys until the files are there:
+
+   ```sh
+   git add services stoker
+   git commit -m "Deploy with Stoker"
+   git push
+   ```
+
+2. Create the namespace, the Secret and the GatewaySync:
+
+   ```sh
+   kubectl create namespace {{ namespace }}
+   kubectl apply -f stoker/secrets/gateway-secrets.yaml
+   kubectl apply -f stoker/gatewaysync.yaml
+   kubectl get gatewaysync -n {{ namespace }}
+   ```
+
+   `REF` shows `{{ ref }}` once Stoker can read the repository.
+
+3. Install {{ "the gateway" if gateways | length == 1 else "each gateway" }}. The values files accept the Ignition EULA for you:
+
+   ```sh
+   helm repo add inductiveautomation https://charts.ia.io
+   helm repo update
+{%- for gw in gateways %}
+   helm upgrade --install {{ gw.release }} inductiveautomation/ignition -n {{ namespace }} -f stoker/values/{{ gw.name }}.yaml
+{%- endfor %}
+   ```
+
+4. Wait for `READY` to show `True`, which takes a few minutes:
+
+   ```sh
+   kubectl get gatewaysync -n {{ namespace }} -w
+   ```
+
+5. Open {{ "the gateway" if gateways | length == 1 else "a gateway" }} at `http://localhost:8088`:
+
+   ```sh
+   kubectl port-forward -n {{ namespace }} pod/{{ gateways[0].pod }} 8088:8088
+   ```
+
+   Log in as `admin` with the `adminPassword` value from `stoker/secrets/gateway-secrets.yaml`. The password that the Helm chart generates isn't used.
+
+## Make a change
+
+```sh
+ignition-stack pull      # copy your local gateway edits into services/
+git add services && git commit -m "Describe the change" && git push
+```
+
+Stoker applies the commit to the running gateway without a restart.
+
+Stoker overwrites the files it syncs, so an edit made on the cluster gateway to a file that is in Git is lost at the next sync. This includes the `admin` password.
+
+## Not included
+{% if services %}
+These containers run in your local stack but are not deployed. The gateways look for them under the same names, so either run them in the `{{ namespace }}` namespace with a Service of that name, or put a copy of the connection with a new address in the `{{ mode }}` collection:
+{% for svc in services %}
+- `{{ svc.id }}` ({{ svc.service }})
+{%- endfor %}
+{% endif %}
+{%- if notes %}
+{% for note in notes %}
+- {{ note }}
+{%- endfor %}
+{% endif %}
+Passwords in `config/resources` are encrypted with the key that every default Ignition install shares. Treat the repository as if it held them in plain text: keep it private, and replace the demo passwords before you go to production.

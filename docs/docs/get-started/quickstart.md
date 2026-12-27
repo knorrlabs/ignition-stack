@@ -59,4 +59,5 @@ Both remove only this project's containers and volumes. See [Tear down a stack](
 
 - [Architectures](../architectures/index.md) decide the shape of the stack.
 - [Services](../services/index.md) are the databases, brokers, and other containers you can add.
+- [Deploy with Stoker](../guides/deploy-with-stoker.md) takes your work from the local stack to Kubernetes through Git.
 - [The configuration record](../concepts/configuration-record.md) explains how every stack records itself and how to use `create -f` to recreate or clone it.
