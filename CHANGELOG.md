@@ -6,6 +6,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **New stacks run Ignition 8.3.11,** up from 8.3.6. Existing projects keep the
+  version in their `.env`.
+
+### Fixed
+
+- **`--disable-builtin` no longer turns off three modules nobody disabled.** The
+  built-in list now includes the DNP3 Driver, IEC 61850 Driver and Voice
+  Notification modules that Ignition 8.3.11 ships.
+
 ### Internal
 
 - Escaped the literal dot in a test's `pytest.raises(match=...)` pattern so
