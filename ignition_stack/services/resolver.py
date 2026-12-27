@@ -18,7 +18,7 @@ Two kinds of rule run here, per the hybrid-resolution decision in the design:
    - Keycloak gets its own logical ``keycloak`` database created on the SQL
      server it lands on.
    - A MySQL database attaches the ``mysql-jdbc`` driver to every gateway so
-     the connector ``.jar`` lands in ``user-lib/jdbc/``.
+     the connector ``.jar`` lands in its ``database-driver`` resource.
 """
 
 from __future__ import annotations
