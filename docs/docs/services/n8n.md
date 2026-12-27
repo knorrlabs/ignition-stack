@@ -9,7 +9,7 @@ n8n is a workflow automation engine. It is the catalog's user-facing service, so
 
 | | |
 | --- | --- |
-| Image | `n8nio/n8n:2.50.16` (override with `N8N_IMAGE` in `.env`) |
+| Image | `n8nio/n8n:3.7.4` (override with `N8N_IMAGE` in `.env`) |
 | Catalog kind | `automation` |
 | Provides | `automation` |
 | Requires | nothing |
