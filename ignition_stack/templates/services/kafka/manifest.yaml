@@ -3,7 +3,7 @@
 name: kafka
 kind: streaming
 summary: Single-node Kafka (KRaft mode) for Event Streams demos
-image: confluentinc/cp-kafka:8.2.1
+image: confluentinc/cp-kafka:8.4.1
 image_env: KAFKA_IMAGE
 network: backend
 provides:
