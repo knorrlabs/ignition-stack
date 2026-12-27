@@ -5,8 +5,8 @@ GATEWAY_MODULES_ENABLED whitelist, so the whitelist must enumerate EVERY built-i
 the user did not disable. If the image ships a built-in our catalog doesn't list,
 that module would be silently quarantined the moment a user disables anything.
 
-This test re-derives the built-in set from the pinned image the same way the
-catalog was originally captured - boot with no whitelist, read the modules the
+This test re-derives the built-in set of each Ignition line from its pinned
+image the same way the catalog was originally captured - boot with no whitelist, read the modules the
 gateway logs as it starts them - and asserts it equals builtin_modules.yaml. A
 stale catalog (e.g. after an image bump) fails here loudly instead of dropping
 modules silently in generated stacks.
@@ -57,12 +57,13 @@ def _logs() -> str:
     ).stdout
 
 
-def test_builtin_catalog_matches_live_image() -> None:
+@pytest.mark.parametrize("line", load_builtin_catalog().lines)
+def test_builtin_catalog_matches_live_image(line: str) -> None:
     if not _docker_available():
         pytest.skip("Docker daemon not available")
 
-    catalog = load_builtin_catalog()
-    image = f"inductiveautomation/ignition:{catalog.ignition_version}"
+    catalog = load_builtin_catalog().for_line(line)
+    image = f"inductiveautomation/ignition:{catalog.ignition_versions[line]}"
 
     # Boot with NO whitelist so every built-in loads and logs its identifier.
     subprocess.run(["docker", "rm", "-f", CONTAINER_NAME], capture_output=True, check=False)
