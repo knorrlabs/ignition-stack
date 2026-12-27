@@ -3,7 +3,7 @@
 name: mongo
 kind: database
 summary: MongoDB document store for NoSQL demos
-image: mongo:7
+image: mongo:9
 image_env: MONGO_IMAGE
 network: backend
 provides:

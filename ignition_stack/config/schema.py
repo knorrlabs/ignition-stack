@@ -31,8 +31,8 @@ _NAME_RE = re.compile(r"^[a-z][a-z0-9_-]*$")
 _DB_DEFAULT_IMAGE = {
     "postgres": "postgres:18.6",
     "mysql": "mysql:9",
-    "mariadb": "mariadb:11",
-    "mongo": "mongo:7",
+    "mariadb": "mariadb:13",
+    "mongo": "mongo:9",
 }
 _DB_IMAGE_ENV = {
     "postgres": "POSTGRES_IMAGE",
