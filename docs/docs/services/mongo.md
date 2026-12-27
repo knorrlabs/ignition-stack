@@ -9,7 +9,7 @@ MongoDB is the document-store option, for automation and streaming demos that wa
 
 | | |
 | --- | --- |
-| Image | `mongo:7` (override with `MONGO_IMAGE` in `.env`) |
+| Image | `mongo:9` (override with `MONGO_IMAGE` in `.env`) |
 | Catalog kind | `database` |
 | Provides | `document-store` |
 | Requires | nothing |

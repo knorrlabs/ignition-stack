@@ -9,7 +9,7 @@ HiveMQ Community Edition is a lightweight MQTT broker that boots with anonymous 
 
 | | |
 | --- | --- |
-| Image | `hivemq/hivemq-ce:2025.5` (override with `HIVEMQ_IMAGE` in `.env`) |
+| Image | `hivemq/hivemq-ce:2026.6` (override with `HIVEMQ_IMAGE` in `.env`) |
 | Catalog kind | `mqtt-broker` |
 | Provides | `mqtt-broker` |
 | Requires | nothing |

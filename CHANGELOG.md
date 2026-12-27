@@ -37,8 +37,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Ignition checks modules from 2027 on.
 - **New stacks run Ignition 8.3.11,** up from 8.3.6. Existing projects keep the
   version in their `.env`.
-- New stacks use current minor versions of Postgres, Chariot, EMQX, RabbitMQ,
-  Kafka, n8n and the Modbus simulator.
+- New stacks use current versions of the bundled services. HiveMQ 2026.6,
+  MariaDB 13, MongoDB 9 and n8n 3 are new major versions. An existing project
+  keeps the versions in its `.env`; don't point an old volume at a new major
+  version without that service's own upgrade steps.
 
 ### Fixed
 
