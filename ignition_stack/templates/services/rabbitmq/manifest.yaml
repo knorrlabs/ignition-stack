@@ -3,7 +3,7 @@
 name: rabbitmq
 kind: mqtt-broker
 summary: RabbitMQ with MQTT plugin and management UI
-image: rabbitmq:4.3.1-management
+image: rabbitmq:4.4.2-management
 image_env: RABBITMQ_IMAGE
 network: backend
 provides:

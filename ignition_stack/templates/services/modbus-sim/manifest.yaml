@@ -3,7 +3,7 @@
 name: modbus-sim
 kind: simulator
 summary: Modbus TCP simulation server for the gateway Modbus driver
-image: oitc/modbus-server:2.2.0
+image: oitc/modbus-server:2.3.0
 image_env: MODBUS_SIM_IMAGE
 network: backend
 provides:

@@ -9,7 +9,7 @@ A Modbus TCP simulation server (`oitc/modbus-server`) that serves simulated hold
 
 | | |
 | --- | --- |
-| Image | `oitc/modbus-server:2.2.0` (override with `MODBUS_SIM_IMAGE` in `.env`) |
+| Image | `oitc/modbus-server:2.3.0` (override with `MODBUS_SIM_IMAGE` in `.env`) |
 | Catalog kind | `simulator` |
 | Provides | `modbus-server` |
 | Requires | nothing |

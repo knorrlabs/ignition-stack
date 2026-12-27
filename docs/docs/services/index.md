@@ -11,19 +11,19 @@ A service is a container the generated stack can run alongside the Ignition gate
 
 | Service | Kind | Image | Provides |
 | --- | --- | --- | --- |
-| [Postgres](./postgres.md) | database | `postgres:18.1` | `sql-database`, `postgres-compatible` |
+| [Postgres](./postgres.md) | database | `postgres:18.6` | `sql-database`, `postgres-compatible` |
 | [MySQL](./mysql.md) | database | `mysql:9` | `sql-database`, `mysql-compatible` |
 | [MariaDB](./mariadb.md) | database | `mariadb:11` | `sql-database`, `mysql-compatible` |
 | [MongoDB](./mongo.md) | database | `mongo:7` | `document-store` |
 | [Keycloak](./keycloak.md) | idp | `quay.io/keycloak/keycloak:26.6.2` | `oidc-idp` |
-| [Chariot](./chariot.md) | mqtt-broker | `cirruslink/chariot:3.0.0` | `mqtt-broker` |
+| [Chariot](./chariot.md) | mqtt-broker | `cirruslink/chariot:3.1.0` | `mqtt-broker` |
 | [HiveMQ](./hivemq.md) | mqtt-broker | `hivemq/hivemq-ce:2025.5` | `mqtt-broker` |
-| [EMQX](./emqx.md) | mqtt-broker | `emqx/emqx:6.2.0` | `mqtt-broker` |
-| [RabbitMQ](./rabbitmq.md) | mqtt-broker | `rabbitmq:4.3.1-management` | `mqtt-broker` |
-| [Kafka](./kafka.md) | streaming | `confluentinc/cp-kafka:8.2.1` | `kafka-broker` |
+| [EMQX](./emqx.md) | mqtt-broker | `emqx/emqx:6.3.3` | `mqtt-broker` |
+| [RabbitMQ](./rabbitmq.md) | mqtt-broker | `rabbitmq:4.4.2-management` | `mqtt-broker` |
+| [Kafka](./kafka.md) | streaming | `confluentinc/cp-kafka:8.4.1` | `kafka-broker` |
 | [OPC-UA simulator](./opcua-sim.md) | simulator | `mcr.microsoft.com/iotedge/opc-plc:2.9.9` | `opcua-server` |
-| [Modbus simulator](./modbus-sim.md) | simulator | `oitc/modbus-server:2.2.0` | `modbus-server` |
-| [n8n](./n8n.md) | automation | `n8nio/n8n:2.23.0` | `automation` |
+| [Modbus simulator](./modbus-sim.md) | simulator | `oitc/modbus-server:2.3.0` | `modbus-server` |
+| [n8n](./n8n.md) | automation | `n8nio/n8n:2.50.16` | `automation` |
 
 Every image is pinned and overridable through an `.env` key (for example `POSTGRES_IMAGE`); each service page lists its own.
 

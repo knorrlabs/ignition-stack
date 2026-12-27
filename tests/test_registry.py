@@ -26,6 +26,7 @@ from ignition_stack.compose.engine import render_compose
 from ignition_stack.compose.writer import _render_env
 from ignition_stack.config.io import load_config
 from ignition_stack.config.schema import (
+    _DB_DEFAULT_IMAGE,
     DatabaseConfig,
     GatewayConfig,
     ProjectConfig,
@@ -80,7 +81,7 @@ def test_lowering_equivalence_compose_and_env_match_legacy_render() -> None:
     assert "DB_USER=ignition" in env
     assert "DB_PASSWORD=ignition" in env
     assert "DB_HOST=db" in env
-    assert "POSTGRES_IMAGE=postgres:18.1" in env
+    assert f"POSTGRES_IMAGE={_DB_DEFAULT_IMAGE['postgres']}" in env
 
 
 # --------------------------------------------------------------------------- #
@@ -182,7 +183,7 @@ def test_db_fields_on_non_database_instance_rejected() -> None:
 def test_db_fields_on_database_instance_allowed() -> None:
     inst = ServiceInstance(id="db", service="postgres", user="root", extra_databases=["keycloak"])
     assert inst.user == "root" and inst.extra_databases == ["keycloak"]
-    assert inst.image == "postgres:18.1"  # filled from manifest default
+    assert inst.image == _DB_DEFAULT_IMAGE["postgres"]  # filled from manifest default
 
 
 def test_unknown_service_slug_rejected() -> None:
@@ -209,7 +210,7 @@ def test_property_shims_pre_lowering_read_legacy_database() -> None:
     config = ProjectConfig(name="x", database=DatabaseConfig(kind="postgres", user="u", password="p"))
     assert config.db_user == "u"
     assert config.db_password == "p"
-    assert config.postgres_image == "postgres:18.1"
+    assert config.postgres_image == _DB_DEFAULT_IMAGE["postgres"]
 
 
 def test_property_shims_post_lowering_read_registry() -> None:
@@ -217,7 +218,7 @@ def test_property_shims_post_lowering_read_registry() -> None:
     assert resolved.database is None
     assert resolved.db_user == "u"
     assert resolved.db_password == "p"
-    assert resolved.postgres_image == "postgres:18.1"
+    assert resolved.postgres_image == _DB_DEFAULT_IMAGE["postgres"]
 
 
 def test_property_shims_no_database_return_empty() -> None:

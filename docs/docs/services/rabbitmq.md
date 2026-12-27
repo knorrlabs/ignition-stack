@@ -9,7 +9,7 @@ RabbitMQ is primarily an AMQP message broker; the bundled `enabled_plugins` turn
 
 | | |
 | --- | --- |
-| Image | `rabbitmq:4.3.1-management` (override with `RABBITMQ_IMAGE` in `.env`) |
+| Image | `rabbitmq:4.4.2-management` (override with `RABBITMQ_IMAGE` in `.env`) |
 | Catalog kind | `mqtt-broker` |
 | Provides | `mqtt-broker` |
 | Requires | nothing |
