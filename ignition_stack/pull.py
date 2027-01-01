@@ -41,10 +41,11 @@ _GENERATED_PATHS: dict[str, str | None] = {
     "ignition/system-properties": "unknown",
 }
 
-# Never pulled, whoever edited them: runtime state, and credentials that belong
-# to the local stack only (its admin login and API keys must not follow the
-# project into another environment).
+# Never pulled, whoever edited them: runtime state, the gateway's own identity,
+# and credentials that belong to the local stack only (its admin login and API
+# keys must not follow the project into another environment).
 _NEVER_PULLED = (
+    "com.inductiveautomation.historian.enterprise/system-uid",
     "com.inductiveautomation.opcua/one-time",
     "ignition/api-token",
     "ignition/images/Builtin",
