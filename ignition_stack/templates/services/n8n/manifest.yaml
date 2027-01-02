@@ -4,7 +4,7 @@
 name: n8n
 kind: automation
 summary: n8n workflow automation engine
-image: n8nio/n8n:3.7.4
+image: n8nio/n8n:3.8.2
 image_env: N8N_IMAGE
 network: frontend
 provides:
