@@ -9,7 +9,7 @@ EMQX is an MQTT broker with a built-in management dashboard, useful when a demo 
 
 | | |
 | --- | --- |
-| Image | `emqx/emqx:6.3.3` (override with `EMQX_IMAGE` in `.env`) |
+| Image | `emqx/emqx:6.3.4` (override with `EMQX_IMAGE` in `.env`) |
 | Catalog kind | `mqtt-broker` |
 | Provides | `mqtt-broker` |
 | Requires | nothing |
