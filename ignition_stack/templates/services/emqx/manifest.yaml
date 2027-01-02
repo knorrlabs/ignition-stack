@@ -2,7 +2,7 @@
 name: emqx
 kind: mqtt-broker
 summary: EMQX with management dashboard
-image: emqx/emqx:6.3.3
+image: emqx/emqx:6.3.4
 image_env: EMQX_IMAGE
 network: backend
 provides:
