@@ -43,7 +43,7 @@ version: 1
 # with `lines` ships only on those.
 ignition_versions:
   "8.3": "8.3.11"
-  "2027": "2027.2.0-beta4"
+  "2027": "2027.2.0-beta5"
 
 modules:
   - slug: alarm-notification
