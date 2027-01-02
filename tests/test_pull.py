@@ -109,6 +109,8 @@ def test_pulls_projects_and_user_config(project: Path, gateways: FakeGateways) -
         ("ignition/quickstart", None),
         ("ignition/images/Builtin/icons/48/stop.png", None),
         ("ignition/tag-definition/System/Gateway/Database", None),
+        # Each gateway has its own historian ID (Ignition 2027).
+        ("com.inductiveautomation.historian.enterprise/system-uid", "system"),
         # Local credentials stay local even after someone edits them.
         ("ignition/user-source/default", "admin"),
         ("ignition/api-token/my-key", "admin"),
