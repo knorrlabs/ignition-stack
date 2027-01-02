@@ -39,6 +39,7 @@ The gateway's version wins. A file you edited only in `services/` is overwritten
 `pull` leaves out:
 
 - Resources that Ignition creates itself, such as built-in icons and themes, until you edit them.
+- Each gateway's own historian ID (Ignition 2027).
 - The `default` user source and API keys. They are local credentials, and your local `admin` / `password` login must not reach another environment.
 - The backup of a redundant pair, because it mirrors its master.
 
